@@ -1,3 +1,9 @@
 <resources><style name="FieldTheme" parent="android:style/Theme.Material.NoActionBar">
 <item name="android:fontFamily">sans</item><item name="android:windowBackground">#0D0E0F</item><item name="android:colorAccent">#C5A36B</item><item name="android:statusBarColor">#0D0E0F</item><item name="android:navigationBarColor">#0D0E0F</item><item name="android:windowLightStatusBar">false</item><item name="android:windowLightNavigationBar">false</item><item name="android:windowActionModeOverlay">true</item><item name="android:windowNoTitle">true</item>
-</style></resources>
+</style>
+<style name="FieldIce" parent="FieldTheme"><item name="android:colorAccent">#83B6D8</item></style>
+<style name="FieldSage" parent="FieldTheme"><item name="android:colorAccent">#92BA9B</item></style>
+<style name="FieldRose" parent="FieldTheme"><item name="android:colorAccent">#D99B9D</item></style>
+<style name="FieldViolet" parent="FieldTheme"><item name="android:colorAccent">#B8A3DC</item></style>
+<style name="FieldMono" parent="FieldTheme"><item name="android:colorAccent">#C9CAC7</item></style>
+</resources>

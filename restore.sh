@@ -11,5 +11,5 @@ if [[ "$OLD" =~ ^[a-zA-Z0-9_.]+/[a-zA-Z0-9_.$]+$ && "$OLD" != com.custodian.fiel
   if [[ ${1:-} == --remove ]]; then "$ADB" shell pm uninstall --user "$USER_ID" com.custodian.field; fi
 else
   "$ADB" shell am start --user "$USER_ID" -a android.settings.HOME_SETTINGS
-  echo 'Select your previous launcher in the phone settings. Uninstall CUSTODIAN manually if desired.'
+  echo 'Select your previous launcher in the phone settings. Uninstall Headache Launcher manually if desired.'
 fi

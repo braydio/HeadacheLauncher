@@ -1,0 +1,19 @@
+Headache Launcher v2.2.1 — source validation
+PASS: 434,759 pure-Java logic assertions including 10,420 clock-selection/resonance and 110,653 expanded Aperture layout/icon assertions.
+PASS: 44 Java source/test files parsed with JDK JavacTask --release 8; XML parsing; install/restore shell syntax and complete logic suite.
+Not tested: Android SDK type checking, APK compilation/signing, real gesture delivery, audio output capture, native rendering or physical-device frame pacing. See CODEX-PROVISION.md.
+
+SearchRank: 13 substantive assertions passed
+49 alphabet assertions passed
+19 home state assertions passed
+10764 widget-page assertions passed
+14 reactive assertions passed
+127925 presentation geometry assertions passed
+2533 home-size assertions passed
+2106 adaptive search assertions passed
+31 settings and shortcut assertions passed
+12 launcher settings filter assertions passed
+147501 companion accent assertions passed
+22719 kinetic geometry, gesture, energy and lifecycle assertions passed
+10420 clock-selection and resonance assertions passed
+110653 expanded Aperture layout and icon assertions passed

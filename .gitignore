@@ -1,0 +1,12 @@
+/build/
+*.apk
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+/local.properties
+.env
+.env.*
+/.idea/
+/.gradle/
