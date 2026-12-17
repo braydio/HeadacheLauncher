@@ -8,13 +8,18 @@ import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 
 /** Resolution-independent line icon; no font glyph dependencies. */
-final class Glyph extends View {
+class Glyph extends View {
     String kind; final int color; final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG); final float size;
     Glyph(Context c,String kind,int color,float size){super(c);this.kind=kind;this.color=color;this.size=size;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
     void button(String label,Runnable action){setContentDescription(label);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);setFocusable(true);setClickable(true);setOnClickListener(v->action.run());GradientDrawable mask=new GradientDrawable();mask.setColor(Color.WHITE);mask.setCornerRadius(12*getResources().getDisplayMetrics().density);setBackground(new RippleDrawable(ColorStateList.valueOf((FieldActivity.AMBER & 0x00ffffff)|0x33000000),null,mask));}
     @Override public CharSequence getAccessibilityClassName(){return isClickable()?"android.widget.Button":super.getAccessibilityClassName();}
     @Override protected void onDraw(Canvas c){super.onDraw(c);float d=Math.min(Math.min(getWidth(),getHeight()),size*getResources().getDisplayMetrics().density);c.save();c.translate((getWidth()-d)/2,(getHeight()-d)/2);c.scale(d/24,d/24);p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.65f);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
         switch(kind){
+            case "mic":c.drawRoundRect(9,2,15,15,3,3,p);c.drawArc(5,5,19,19,0,180,false,p);c.drawLine(12,19,12,22,p);c.drawLine(8,22,16,22,p);break;
+            case "navigation":Path nav=new Path();nav.moveTo(3,10);nav.lineTo(21,3);nav.lineTo(14,21);nav.lineTo(11,13);nav.close();c.drawPath(nav,p);break;
+            case "capture":for(int i=0;i<4;i++){c.save();c.rotate(i*90,12,12);c.drawLine(3,8,3,3,p);c.drawLine(3,3,8,3,p);c.restore();}c.drawCircle(12,12,3,p);break;
+            case "quiet":c.drawCircle(12,12,9,p);c.drawLine(7,12,17,12,p);break;
+            case "bluetooth":c.drawLine(12,2,12,22,p);c.drawLine(12,2,18,8,p);c.drawLine(18,8,6,18,p);c.drawLine(6,6,18,16,p);c.drawLine(18,16,12,22,p);break;
             case "terminal":c.drawRoundRect(2,4,22,20,3,3,p);c.drawLine(6,8,10,12,p);c.drawLine(10,12,6,16,p);c.drawLine(13,16,18,16,p);break;
             case "browser":c.drawCircle(12,12,9,p);c.drawOval(8,3,16,21,p);c.drawLine(3,12,21,12,p);break;
             case "chat":c.drawRoundRect(3,4,21,17,4,4,p);c.drawLine(8,17,6,21,p);c.drawLine(6,21,13,17,p);c.drawLine(7,9,17,9,p);c.drawLine(7,12,14,12,p);break;

@@ -4,7 +4,6 @@ import android.animation.ValueAnimator;
 import android.graphics.*;
 import android.media.MediaMetadata;
 import android.media.session.*;
-import android.media.session.MediaController;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
@@ -29,4 +28,18 @@ final class ReactivePage extends LinearLayout {
     }
     void ssh(){String target=a.prefs.getString("sshTarget","");TextView address=a.text(target,16,FieldActivity.INK,true);address.setMaxLines(2);address.setEllipsize(android.text.TextUtils.TruncateAt.END);if(!compact&&!target.trim().isEmpty()){a.fill(this,address);a.space(this,10);}LinearLayout row=a.horizontal();if(!target.trim().isEmpty())row.addView(a.action("Connect",r::ssh),new LayoutParams(0,-2,1));LayoutParams edit=new LayoutParams(-2,-2);edit.leftMargin=a.dp(10);row.addView(a.action("Edit",r::sshConfig),edit);a.fill(this,row);}
     final class ViewportFrame extends View {final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);ViewportFrame(FieldActivity a){super(a);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}protected void onDraw(Canvas c){p.setColor(FieldActivity.AMBER);p.setStrokeWidth(a.dp(1));p.setStyle(Paint.Style.STROKE);float m=a.dp(2),l=a.dp(11),w=getWidth(),h=getHeight();Path path=new Path();path.moveTo(m,m+l);path.lineTo(m,m);path.lineTo(m+l,m);path.moveTo(w-m-l,m);path.lineTo(w-m,m);path.lineTo(w-m,m+l);path.moveTo(m,h-m-l);path.lineTo(m,h-m);path.lineTo(m+l,h-m);path.moveTo(w-m-l,h-m);path.lineTo(w-m,h-m);path.lineTo(w-m,h-m-l);c.drawPath(path,p);}}
-    final class Spectrum extends View {final Paint p=new Paint(3);boolean active;Spectrum(FieldActivity a){super(a);setContentDescription("Decorative playback animation");setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}protected void onDraw(Canvas c){super.onDraw(c);float w=getWidth()/30f,h=getHeight();double phase=SystemClock.elapsedRealtime()/160.0;boolean animate=active&&a.kinetic.motion()&&isShown()&&a.kinetic.enabled("kineticResonance")&&a.kinetic.spectrum>0;float beat=animate?a.kinetic.spectrumPulse():0;p.setColor(FieldActivity.AMBER);for(int i=0;i<30;i++){float v=animate?(float)Math.min(1,.08+(.16+beat*1.05)*Math.abs(Math.sin(i*.66+phase)*Math.cos(i*.21-phase*.47))):active?.22f:.09f;p.setAlpha(100+i%4*35);float mid=h/2;c.drawRoundRect(i*w+w*.25f,mid-h*v/2,i*w+w*.7f,mid+h*v/2,2,2,
+    final class Spectrum extends View {
+        final Paint p=new Paint(3);boolean active;
+        Spectrum(FieldActivity a){super(a);setContentDescription("Audio frequency spectrum");setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);if(!isShown()||!a.kinetic.motion()||!a.kinetic.enabled("kineticResonance")||a.kinetic.spectrum==0)return;
+            float w=getWidth()/(float)FrequencyResponse.BANDS,h=getHeight(),mid=h/2;
+            for(int i=0;i<FrequencyResponse.BANDS;i++){
+                float v=a.kinetic.spectrumBand(i);if(v<.001f)continue;
+                float half=Math.max(.6f,h*.46f*v),x=(i+.5f)*w;
+                p.setColor(a.accentTint((int)(v*45)));c.drawRoundRect(x-w*.43f,mid-half-1,x+w*.43f,mid+half+1,w*.4f,w*.4f,p);
+                p.setColor(a.accentTint((int)(Math.min(1,v*1.35f)*235)));c.drawRoundRect(x-w*.23f,mid-half,x+w*.23f,mid+half,w*.23f,w*.23f,p);
+            }
+            if(a.kinetic.resonanceAnimating())postInvalidateOnAnimation();
+        }
+    }
+}

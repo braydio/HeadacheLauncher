@@ -29,3 +29,7 @@ javac -d "$TMP" src/com/custodian/field/ApertureIcons.java src/com/custodian/fie
 java -cp "$TMP" com.custodian.field.KineticRefinementTest
 javac -d "$TMP" src/com/custodian/field/ApertureIcons.java src/com/custodian/field/KineticMath.java tests/ApertureExpansionTest.java
 java -cp "$TMP" com.custodian.field.ApertureExpansionTest
+javac -d "$TMP" src/com/custodian/field/FrequencyResponse.java tests/FrequencyResponseTest.java
+java -cp "$TMP" com.custodian.field.FrequencyResponseTest
+javac -d "$TMP" src/com/custodian/field/ContextActionPolicy.java src/com/custodian/field/ReactiveLogic.java tests/ContextActionPolicyTest.java
+java -cp "$TMP" com.custodian.field.ContextActionPolicyTest

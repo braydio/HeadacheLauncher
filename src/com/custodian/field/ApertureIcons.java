@@ -4,8 +4,8 @@ import java.util.Locale;
 
 /** On-device classification. Unknown apps keep their own recognizable icon. */
 final class ApertureIcons {
-    static final String[] IDS={"auto","native","browser","chat","mail","camera","gallery","music","video","terminal","folder","map","calendar","alarm","phone","game","book","wallet","fitness","settings","network","companion","link","sliders","shortcuts"};
-    static final String[] NAMES={"Automatic · themed","Original app icon","Browser","Messaging","Mail","Camera","Photos","Music","Video","Terminal","Files","Maps","Calendar","Alarm","Phone","Gaming","Reading","Wallet","Fitness","Settings","Network","Companion","Link","Controls","Grid"};
+    static final String[] IDS={"auto","native","browser","chat","mail","camera","gallery","music","video","terminal","folder","map","calendar","alarm","phone","game","book","wallet","fitness","settings","network","companion","link","sliders","shortcuts","mic","capture","navigation","quiet","bluetooth"};
+    static final String[] NAMES={"Automatic · themed","Original app icon","Browser","Messaging","Mail","Camera","Photos","Music","Video","Terminal","Files","Maps","Calendar","Alarm","Phone","Gaming","Reading","Wallet","Fitness","Settings","Network","Companion","Link","Controls","Grid","Microphone","Capture","Navigation","Quiet","Bluetooth"};
     static int count(int n){return n==5||n==7||n==9?n:7;}
     static boolean has(String s,String... words){for(String w:words)if(s.contains(w))return true;return false;}
     static String category(String label,String pkg){

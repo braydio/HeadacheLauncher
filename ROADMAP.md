@@ -1,0 +1,43 @@
+# Headache Launcher — outcome-based product roadmap
+
+**North star:** An expressive, responsive home screen that becomes more intuitive as you use it, without clutter, invasive tracking or loss of control.
+
+The version ranges below are directional, not deadlines or mandatory feature checklists. A milestone is earned by observable product behavior. Features are experiments: keep the ones that serve the outcome and simplify or remove those that do not. Work can overlap across milestones.
+
+## Milestones and exit questions
+
+| Milestone | Desired product state | Evidence of readiness |
+|---|---|---|
+| 2.2 — Foundation | A recognizable, usable personal daily-driver with a coherent core of search, navigation, widgets and customization. | Owner can use it day to day; core workflows and preferences survive a normal update. |
+| 2.3 — Cohesion | Typography, spacing, cards, icons, transitions and illumination speak the same visual language. | Screens and settings feel deliberate across accents, font sizes, widget states, motion preferences and media/silence; animations never obstruct input. |
+| 2.4 — Intuition | Frequent jobs become easier to reach; relevant context quietly surfaces the right action and gets out of the way. | Compare representative tasks with a conventional launcher; record taps/time and user preference. Suggestions are opt-in, understandable, dismissible, and never execute unexpectedly. |
+| 2.5 — Transferability | A fresh install is useful and personal for someone other than the creator. | Unassisted users can choose a default launcher, find apps, personalize and discover useful controls; optional integrations have useful fallbacks; no personal identifiers or assets are bundled. |
+| 2.6 — Dependability | Users trust the launcher as their permanent home screen. | Sustained daily-use testing across representative Android devices, OS versions and navigation modes; no known critical launcher failures; measured responsiveness, battery impact, permission degradation and data-preserving upgrade/rollback. |
+| 2.7–2.9 — Public readiness | External users choose to keep it; it has a clear product story and sustainable distribution. | Real tester onboarding, voluntary retention, actionable feedback and evidence of willingness to pay; store policy, current target SDK, privacy disclosures, licensing, app signing and support checked. |
+| 3.0 — Public release | A trustworthy, discoverable standalone product. | Prior outcome gates supported by evidence; release package and store listing validated; clear support and maintenance plan; any paid offering complements an excellent free experience. |
+
+## Working principles
+
+- Context over clutter: one quiet contextual slot, no permanent dock of speculative actions.
+- Expressiveness over decoration: coherent accent-aware motion, meaningful depth and soft transitions.
+- Speed over spectacle: launch latency, clear hit targets, keyboard flow and reduced-motion support take precedence.
+- Intelligence over automation: suggestions assist; explicit choices execute. Local learning is inspectable, reversible and never silently activates accessibility services or navigation.
+- Privacy by design: prefer on-device processing and opt-in permissions. Do not bundle user destinations, SSH targets, chat links, avatars or app inventories in public source.
+- Personalization over complexity: strong defaults; optional controls remain discoverable without UI noise.
+- Commercial integrity: no ads, data sale or compulsory account. Consider a one-time Unlocked upgrade for advanced customization/automation only after external demand is validated. Pricing and entitlements remain hypotheses.
+
+## Development tracks and current experiments
+
+**Experience** — Harmonics' frequency-driven light and command ring, consistent card depth, accent-aware iconography, Plate-Boy treatment, spacing and motion. Evaluate at rest and during use; avoid making audio effects a mandatory part of the interface.
+
+**Intelligence** — Utility Actions (intent search, assignable Aperture actions, Android Voice Access), Homeward (explicitly configured destination, optional car-audio trigger, dismissal), future local usage learning, context-aware shortcuts and resumption. Explore time/location cues only if they measurably help and the user opts in; do not promise geofencing or global accessibility automation without a validated mechanism.
+
+**Engineering** — data-preserving installs, graceful missing integrations, release reproducibility, performance and battery profiling, accessibility, device matrix, Android platform compliance and automated regression.
+
+## Release review
+
+Every release records scope, observed validation, limitations and unresolved issues. Source validation is not equivalent to native compilation or device acceptance. Do not claim a milestone is complete merely because the version number changed. For public readiness, maintain a baseline of representative search, navigation, screen capture, media, setup and upgrade workflows; compare measured performance and tester feedback over time.
+
+## Current state: 2.3.0 Cohesion candidate
+
+2.2.2 Harmonics source is the baseline. This iteration explores a refined spectral command control and first Utility Actions / Homeward implementation without adding location tracking, new accessibility services or commercial gates. The source release advances the roadmap; its on-device visual, compatibility and daily-use acceptance remains open.

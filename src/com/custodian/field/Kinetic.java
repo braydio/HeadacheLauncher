@@ -9,7 +9,6 @@ import android.graphics.*;
 import android.hardware.*;
 import android.media.audiofx.Visualizer;
 import android.media.session.*;
-import android.media.session.MediaController;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
@@ -22,7 +21,7 @@ final class Kinetic implements SensorEventListener {
     static final String[] DEFAULTS={"ssh","spotify","companion","settings","messages"};
     final FieldActivity a; final Handler handler; Atmosphere atmosphere; FrameLayout aperture;
     View command; View[] slots; String[] activeSlots; float[][] points; float slotHit; float originX,originY,downX,downY; boolean tracking,held,moved,temporal,playing; int selected=-1;
-    long touchedAt; float touchX,touchY,tiltX,tiltY; long audioRetryAt,audioStartedAt; final ResonanceSignal signal=new ResonanceSignal(); volatile Visualizer visualizer; int glow=80, particles=80, spectrum=80; long pulseFrame=-1; float cachedPulse; ClockGesture clockGesture; final int[] touchLocation=new int[2];
+    long touchedAt; float touchX,touchY,tiltX,tiltY; long audioRetryAt,audioStartedAt; final FrequencyResponse signal=new FrequencyResponse(); volatile Visualizer visualizer; int glow=80, particles=80, spectrum=80; long pulseFrame=-1; boolean liveAudio; float response=1f; ClockGesture clockGesture; final int[] touchLocation=new int[2];
     SensorManager sensors; Sensor tilt; boolean listening, saving, quietState;
     final Runnable hold;
     Kinetic(FieldActivity a){this.a=a;handler=a.handler;hold=()->{if(tracking&&!a.drawer&&a.foreground&&!moved){held=true;showAperture();}};sensors=(SensorManager)a.getSystemService(Context.SENSOR_SERVICE);if(sensors!=null)tilt=sensors.getDefaultSensor(Sensor.TYPE_GRAVITY);}
@@ -30,49 +29,54 @@ final class Kinetic implements SensorEventListener {
     boolean motion(){return KineticMath.animate(a.reactive.motion()&&!quietState,a.foreground&&!a.drawer&&!a.hasLauncherDialog()&&a.hasWindowFocus(),saving,a.batteryPercent);}
     boolean quiet(){try{android.app.NotificationManager n=(android.app.NotificationManager)a.getSystemService(Context.NOTIFICATION_SERVICE);return n!=null&&n.getCurrentInterruptionFilter()==android.app.NotificationManager.INTERRUPTION_FILTER_NONE;}catch(RuntimeException e){return false;}}
     void attach(){atmosphere=new Atmosphere();a.root.setBackgroundColor(Color.TRANSPARENT);a.surface.setBackgroundColor(FieldActivity.BG);a.surface.addView(atmosphere,0,new FrameLayout.LayoutParams(-1,-1));}
-    void detach(){cancelAperture();cancelClock();stopSensors();stopAudio();atmosphere=null;command=null;}
-    void suspend(){cancelAperture();cancelClock();playing=false;stopSensors();stopAudio();if(atmosphere!=null)atmosphere.invalidate();}
+    void detach(){cancelAperture();cancelClock();stopSensors();stopAudio();signal.reset();atmosphere=null;command=null;}
+    void suspend(){cancelAperture();cancelClock();playing=false;stopSensors();stopAudio();signal.reset();if(atmosphere!=null)atmosphere.invalidate();}
     void update(){
         if(a.drawer||!a.foreground||!a.hasWindowFocus()||a.hasLauncherDialog()){stopAudio();stopSensors();playing=false;return;}
-        glow=intensity("resonanceGlow");particles=intensity("resonanceParticles");spectrum=intensity("resonanceSpectrum");
+        glow=intensity("resonanceGlow");particles=intensity("resonanceParticles");spectrum=intensity("resonanceSpectrum");liveAudio=a.prefs.getBoolean("kineticAudio",false);response=Math.max(65,Math.min(200,a.prefs.getInt("resonanceSmoothing",115)))/100f;
         PowerManager pm=(PowerManager)a.getSystemService(Context.POWER_SERVICE);saving=pm!=null&&pm.isPowerSaveMode();quietState=quiet();
         MediaController c=a.reactive.spotify();PlaybackState s=c==null?null:c.getPlaybackState();playing=s!=null&&s.getState()==PlaybackState.STATE_PLAYING;
         boolean portrait=a.homeCompanion!=null&&a.homeCompanion.isShown()||a.deck!=null&&a.deck.page==WidgetPages.COMPANION&&a.deck.isShown();boolean needTilt=motion()&&enabled("kineticCompanion")&&portrait&&tilt!=null; if(needTilt&&!listening)listening=sensors.registerListener(this,tilt,SensorManager.SENSOR_DELAY_UI);else if(!needTilt)stopSensors();
         if(playing&&motion()&&enabled("kineticResonance")&&a.prefs.getBoolean("kineticAudio",false)&&a.checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED){startAudio();}else stopAudio();
-        if(atmosphere!=null)atmosphere.invalidate();if(a.deck!=null)a.deck.invalidate();
+        if(atmosphere!=null)atmosphere.invalidate();if(command!=null)command.invalidate();if(a.deck!=null)a.deck.invalidate();
     }
     int intensity(String key){return Math.max(0,Math.min(100,a.prefs.getInt(key,80)));}
-    String audioStatus(){if(!a.prefs.getBoolean("kineticAudio",false))return "Playback animation";if(a.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)return "Audio permission required";return visualizer!=null&&signal.fresh(SystemClock.elapsedRealtime())?"Live output analysis":"Playback fallback until output analysis is available";}
+    String audioStatus(){if(!a.prefs.getBoolean("kineticAudio",false))return "Playback animation";if(a.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)return "Audio permission required";return visualizer!=null&&signal.fresh(SystemClock.elapsedRealtime())?"Live FFT frequency analysis":"Audio access granted · FFT runs during playback";}
     void requestAudio(){if(a.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)a.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},AUDIO_PERMISSION);else update();}
     void startAudio(){
         long now=SystemClock.elapsedRealtime();
         if(visualizer!=null){if(now-audioStartedAt>6000&&!signal.fresh(now)){stopAudio();audioRetryAt=now+30000;}return;}
         if(now<audioRetryAt)return;
         Visualizer v=null;try{
-            v=new Visualizer(0);int[] sizes=Visualizer.getCaptureSizeRange();v.setCaptureSize(Math.min(sizes[1],Math.max(sizes[0],1024)));
-            v.setScalingMode(Visualizer.SCALING_MODE_NORMALIZED);signal.reset();
+            v=new Visualizer(0);int[] sizes=Visualizer.getCaptureSizeRange();v.setCaptureSize(Math.min(sizes[1],Math.max(sizes[0],2048)));
+            v.setScalingMode(Visualizer.SCALING_MODE_NORMALIZED);signal.loseInput();
             int rate=Math.min(24000,Visualizer.getMaxCaptureRate());
             int result=v.setDataCaptureListener(new Visualizer.OnDataCaptureListener(){
-                public void onWaveFormDataCapture(Visualizer source,byte[] waveform,int rate){if(source==visualizer)signal.wave(KineticMath.audioEnergy(waveform),SystemClock.elapsedRealtime());}
-                public void onFftDataCapture(Visualizer source,byte[] fft,int rate){if(source==visualizer)signal.bass(KineticMath.bassEnergy(fft,rate),SystemClock.elapsedRealtime());}
-            },rate,true,true);
+                public void onWaveFormDataCapture(Visualizer source,byte[] waveform,int rate){}
+                public void onFftDataCapture(Visualizer source,byte[] fft,int rate){if(source==visualizer){long now=SystemClock.elapsedRealtime();boolean wake=!signal.hasSignal(now);signal.capture(fft,rate,now);if(wake&&signal.hasSignal(now))handler.post(()->{if(source==visualizer&&motion()){if(atmosphere!=null)atmosphere.invalidate();if(command!=null)command.invalidate();if(a.deck!=null){a.deck.invalidate();if(a.deck.reactivePage!=null&&a.deck.reactivePage.spectrum!=null)a.deck.reactivePage.spectrum.invalidate();}if(a.chargePulse!=null)a.chargePulse.invalidate();if(a.homeCompanion!=null)a.homeCompanion.invalidate();}});}}
+            },rate,false,true);
             if(result!=Visualizer.SUCCESS)throw new IllegalStateException();visualizer=v;audioStartedAt=now;
             if(v.setEnabled(true)!=Visualizer.SUCCESS)throw new IllegalStateException();
-        }catch(RuntimeException e){visualizer=null;signal.reset();if(v!=null)try{v.release();}catch(RuntimeException ignored){}audioRetryAt=SystemClock.elapsedRealtime()+30000;}
+        }catch(RuntimeException e){visualizer=null;signal.loseInput();if(v!=null)try{v.release();}catch(RuntimeException ignored){}audioRetryAt=SystemClock.elapsedRealtime()+30000;}
     }
-    void stopAudio(){Visualizer v=visualizer;visualizer=null;if(v!=null){try{v.setEnabled(false);}catch(RuntimeException ignored){}try{v.release();}catch(RuntimeException ignored){}signal.reset();}pulseFrame=-1;}
+    void stopAudio(){Visualizer v=visualizer;visualizer=null;if(v!=null){try{v.setEnabled(false);}catch(RuntimeException ignored){}try{v.release();}catch(RuntimeException ignored){}signal.loseInput();}pulseFrame=-1;}
     void stopSensors(){if(listening&&sensors!=null)sensors.unregisterListener(this);listening=false;tiltX=tiltY=0;}
     @Override public void onSensorChanged(SensorEvent e){tiltX=tiltX*.8f+KineticMath.clamp(e.values[0]/9.81f,-1,1)*.2f;tiltY=tiltY*.8f+KineticMath.clamp(e.values[1]/9.81f,-1,1)*.2f;}
     @Override public void onAccuracyChanged(Sensor s,int accuracy){}
-    float pulse(){
-        if(!playing||!enabled("kineticResonance")||!motion())return 0;
-        long now=SystemClock.elapsedRealtime(),frame=now/33;
-        if(frame!=pulseFrame){pulseFrame=frame;cachedPulse=visualizer!=null&&signal.fresh(now)?signal.level(now):ResonanceSignal.procedural(now);}
-        return cachedPulse;
+    void frame(){
+        long now=SystemClock.elapsedRealtime(),frame=now/16;
+        if(frame==pulseFrame)return;pulseFrame=frame;
+        if(!motion()||!enabled("kineticResonance")){signal.reset();return;}
+        signal.advance(now,playing,liveAudio,response);
     }
+    float pulse(){frame();return signal.light();}
     float glowPulse(){return ResonanceSignal.scaled(pulse(),glow);}
-    float particlePulse(){return ResonanceSignal.scaled(pulse(),particles);}
-    float spectrumPulse(){return ResonanceSignal.scaled(pulse(),spectrum);}
+    float bassPulse(){frame();return ResonanceSignal.scaled(signal.bass(),glow);}
+    float midPulse(){frame();return ResonanceSignal.scaled(signal.mid(),glow);}
+    float particlePulse(){frame();return ResonanceSignal.scaled(.25f*signal.bass()+.30f*signal.mid()+.45f*signal.treble(),particles);}
+    float spectrumBand(int i){frame();return ResonanceSignal.scaled(signal.band(i),spectrum);}
+    boolean resonanceVisible(){frame();return signal.visible();}
+    boolean resonanceAnimating(){return motion()&&enabled("kineticResonance")&&((playing&&!liveAudio)||resonanceVisible()||(playing&&signal.hasSignal(SystemClock.elapsedRealtime())));}
     void touch(MotionEvent e){if(atmosphere==null||a.drawer||!motion()||!enabled("kineticParticles"))return;if(e.getActionMasked()==MotionEvent.ACTION_DOWN||e.getActionMasked()==MotionEvent.ACTION_MOVE){atmosphere.getLocationOnScreen(touchLocation);touchX=e.getRawX()-touchLocation[0];touchY=e.getRawY()-touchLocation[1];touchedAt=SystemClock.elapsedRealtime();atmosphere.invalidate();}}
     void bindCommand(View v){command=v;v.setOnLongClickListener(w->{if(enabled("kineticAperture")){showAperture();return true;}return false;});v.setOnTouchListener((w,e)->{
         if(!enabled("kineticAperture"))return false;
@@ -86,8 +90,8 @@ final class Kinetic implements SensorEventListener {
     });}
     int slotCount(){return ApertureIcons.count(a.prefs.getInt("apertureCount",7));}
     String slot(int i){return a.prefs.getString("apertureSlot"+i,i<DEFAULTS.length?DEFAULTS[i]:"auto");}
-    String label(String key){if(key.startsWith("app:")){FieldActivity.AppEntry e=a.find(key.substring(4));return e==null?"App":e.name;}switch(key){case "auto":return "Automatic";case "ssh":return "SSH";case "spotify":return "Spotify";case "companion":return a.reactive.companionDisplayName();case "settings":return "Settings";case "messages":return "Messages";case "controls":return "Controls";case "system":return "System";default:return "Search";}}
-    String glyph(String key){if(key.startsWith("app:")){FieldActivity.AppEntry e=a.find(key.substring(4));return e==null?"shortcuts":ApertureIcons.category(e.name,e.component.getPackageName());}switch(key){case "spotify":return "music";case "companion":return "companion";case "settings":return "settings";case "messages":return "chat";case "controls":return "sliders";case "system":return "settingsSearch";case "ssh":return "terminal";case "search":return "search";default:return "shortcuts";}}
+    String label(String key){if(key.startsWith("app:")){FieldActivity.AppEntry e=a.find(key.substring(4));return e==null?"App":e.name;}switch(key){case "voice":return "Voice Access";case "capture":return "Screenshot via Voice Access";case "homeward":return "Navigate home";case "quiet":return "Do Not Disturb";case "bluetooth":return "Bluetooth";case "dim":return "Dim display";case "mute":return "Mute media";case "next":return "Next track";case "pause":return "Pause";case "play":return "Play";case "muse":return a.reactive.companionDisplayName();case "auto":return "Automatic";case "ssh":return "SSH";case "spotify":return "Spotify";case "companion":return a.reactive.companionDisplayName();case "settings":return "Settings";case "messages":return "Messages";case "controls":return "Controls";case "system":return "System";default:return "Search";}}
+    String glyph(String key){if(key.startsWith("app:")){FieldActivity.AppEntry e=a.find(key.substring(4));return e==null?"shortcuts":ApertureIcons.category(e.name,e.component.getPackageName());}switch(key){case "voice":return "mic";case "capture":return "capture";case "homeward":return "navigation";case "quiet":return "quiet";case "bluetooth":return "bluetooth";case "spotify":return "music";case "companion":return "companion";case "settings":return "settings";case "messages":return "chat";case "controls":return "sliders";case "system":return "settingsSearch";case "ssh":return "terminal";case "search":return "search";default:return "shortcuts";}}
     String identity(String key){if(key.startsWith("app:")){FieldActivity.AppEntry e=a.find(key.substring(4));if(e!=null){String pkg=e.component.getPackageName();if(pkg.equals("com.spotify.music"))return "spotify";if(e.key.equals(a.prefs.getString("companionComponent",""))||e.name.equalsIgnoreCase("Muse"))return "companion";if(pkg.equals("com.google.android.apps.messaging")||pkg.equals("com.android.messaging"))return "messages";return "pkg:"+pkg;}}return key;}
     String[] resolvedSlots(){int count=slotCount();String[] out=new String[count];Set<String> used=new HashSet<>();for(int i=0;i<count;i++){String k=slot(i);if(!k.equals("auto")&&(!k.startsWith("app:")||a.find(k.substring(4))!=null)){out[i]=k;used.add(identity(k));}}
         LinkedHashSet<String> candidates=new LinkedHashSet<>();for(String k:a.favorites)candidates.add("app:"+k);if(a.showRecents)for(String k:a.recent)candidates.add("app:"+k);
@@ -97,12 +101,12 @@ final class Kinetic implements SensorEventListener {
     }
     void configure(){String[] resolved=resolvedSlots();String[] labels=new String[resolved.length+1];labels[0]="Layout · "+resolved.length+" shortcuts";for(int i=0;i<resolved.length;i++)labels[i+1]=(i+1)+" · "+label(resolved[i])+(slot(i).equals("auto")?" (auto)":"");a.dialogBuilder().setTitle("Aperture shortcuts").setItems(labels,(d,i)->{if(i==0){int[] counts={5,7,9};a.dialogBuilder().setTitle("Number of shortcuts").setSingleChoiceItems(new String[]{"5 · classic","7 · expanded","9 · extended"},slotCount()==5?0:slotCount()==7?1:2,(dd,j)->{a.prefs.edit().putInt("apertureCount",counts[j]).apply();dd.dismiss();configure();}).setNegativeButton("Cancel",null).show();}else editSlot(i-1);}).setNegativeButton("Done",null).show();}
     void editSlot(int i){a.dialogBuilder().setTitle("Shortcut "+(i+1)).setItems(new String[]{"Choose action or app","Choose icon","Reset to automatic"},(d,j)->{if(j==0)chooseSlot(i);else if(j==1)chooseIcon(i);else{a.prefs.edit().putString("apertureSlot"+i,"auto").remove("apertureIcon"+i).apply();configure();}}).setNegativeButton("Back",(d,w)->configure()).show();}
-    void chooseSlot(int i){String[] keys={"auto","ssh","spotify","companion","settings","messages","controls","system","search"};ArrayList<String> options=new ArrayList<>(Arrays.asList(keys));ArrayList<String> names=new ArrayList<>();for(String k:keys)names.add(label(k));for(FieldActivity.AppEntry app:a.apps){options.add("app:"+app.key);names.add(app.name);}LinearLayout panel=a.vertical();panel.setPadding(a.dp(16),a.dp(4),a.dp(16),0);EditText query=new EditText(a);query.setSingleLine();query.setHint("Find action or app");a.styleInput(query);a.fill(panel,query);ListView list=new ListView(a);panel.addView(list,new LinearLayout.LayoutParams(-1,a.dp(300)));ArrayList<Integer> visible=new ArrayList<>();ArrayAdapter<String> adapter=new ArrayAdapter<>(a,android.R.layout.simple_list_item_1,new ArrayList<String>());list.setAdapter(adapter);
+    void chooseSlot(int i){String[] keys={"auto","ssh","spotify","companion","settings","messages","controls","system","search","voice","capture","homeward","quiet","bluetooth"};ArrayList<String> options=new ArrayList<>(Arrays.asList(keys));ArrayList<String> names=new ArrayList<>();for(String k:keys)names.add(label(k));for(FieldActivity.AppEntry app:a.apps){options.add("app:"+app.key);names.add(app.name);}LinearLayout panel=a.vertical();panel.setPadding(a.dp(16),a.dp(4),a.dp(16),0);EditText query=new EditText(a);query.setSingleLine();query.setHint("Find action or app");a.styleInput(query);a.fill(panel,query);ListView list=new ListView(a);panel.addView(list,new LinearLayout.LayoutParams(-1,a.dp(300)));ArrayList<Integer> visible=new ArrayList<>();ArrayAdapter<String> adapter=new ArrayAdapter<>(a,android.R.layout.simple_list_item_1,new ArrayList<String>());list.setAdapter(adapter);
         Runnable filter=()->{String q=SearchRank.normalize(query.getText().toString());visible.clear();adapter.clear();for(int j=0;j<names.size();j++)if(q.isEmpty()||SearchRank.score(q,names.get(j),"")>=0){visible.add(j);adapter.add(names.get(j));}adapter.notifyDataSetChanged();};query.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence t,int st,int c,int x){}public void onTextChanged(CharSequence t,int st,int b,int c){filter.run();}public void afterTextChanged(android.text.Editable e){}});filter.run();android.app.AlertDialog dialog=a.dialogBuilder().setTitle("Choose shortcut "+(i+1)).setView(panel).setNegativeButton("Back",(d,w)->editSlot(i)).create();list.setOnItemClickListener((parent,v,pos,id)->{if(pos<visible.size()){a.prefs.edit().putString("apertureSlot"+i,options.get(visible.get(pos))).apply();dialog.dismiss();configure();}});dialog.show();}
     void chooseIcon(int i){String current=a.prefs.getString("apertureIcon"+i,"auto");int selected=Arrays.asList(ApertureIcons.IDS).indexOf(current);a.dialogBuilder().setTitle("Shortcut icon").setSingleChoiceItems(ApertureIcons.NAMES,Math.max(0,selected),(d,j)->{a.prefs.edit().putString("apertureIcon"+i,ApertureIcons.IDS[j]).apply();d.dismiss();configure();}).setNegativeButton("Back",(d,w)->editSlot(i)).show();}
     void assignApp(FieldActivity.AppEntry app){String[] resolved=resolvedSlots();String[] labels=new String[resolved.length];for(int i=0;i<resolved.length;i++)labels[i]=(i+1)+" · "+label(resolved[i]);a.dialogBuilder().setTitle("Add "+app.name+" to Aperture").setItems(labels,(d,i)->a.prefs.edit().putString("apertureSlot"+i,"app:"+app.key).apply()).setNegativeButton("Cancel",null).show();}
     View slotIcon(String key,int index,int size){String style=a.prefs.getString("apertureIcon"+index,"auto");String kind=style.equals("auto")?glyph(key):style;if(kind.equals("native")&&key.startsWith("app:")){FieldActivity.AppEntry e=a.find(key.substring(4));if(e!=null&&e.icon!=null){ImageView icon=a.appIcon(e,Math.max(18,size-12));icon.setScaleType(ImageView.ScaleType.FIT_CENTER);return icon;}}if(kind.equals("native"))kind=glyph(key);if(kind.equals("native"))kind="shortcuts";return a.icon(kind,FieldActivity.AMBER,Math.max(18,size/2),null,null);}
-    void run(String key){cancelAperture();if(key.startsWith("app:")){FieldActivity.AppEntry e=a.find(key.substring(4));if(e!=null)a.launch(e);return;}switch(key){case "ssh":a.reactive.ssh();break;case "spotify":a.reactive.openPackage("com.spotify.music");break;case "companion":a.reactive.companion();break;case "settings":a.settings();break;case "system":a.systemSearch();break;case "controls":a.reactive.openControls();break;case "messages":a.openSystem(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_APP_MESSAGING));break;default:a.openDrawer();}}
+    void run(String key){cancelAperture();if(key.startsWith("app:")){FieldActivity.AppEntry e=a.find(key.substring(4));if(e!=null)a.launch(e);return;}switch(key){case "voice":case "capture":case "homeward":case "quiet":case "bluetooth":a.utilities.run(key);break;case "ssh":a.reactive.ssh();break;case "spotify":a.reactive.openPackage("com.spotify.music");break;case "companion":a.reactive.companion();break;case "settings":a.settings();break;case "system":a.systemSearch();break;case "controls":a.reactive.openControls();break;case "messages":a.openSystem(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_APP_MESSAGING));break;default:a.openDrawer();}}
     void showAperture(){if(aperture!=null||command==null||a.drawer||a.surface.getWidth()==0)return;int[] surfaceLoc=new int[2],buttonLoc=new int[2];a.surface.getLocationOnScreen(surfaceLoc);command.getLocationOnScreen(buttonLoc);originX=buttonLoc[0]-surfaceLoc[0]+command.getWidth()/2f;originY=buttonLoc[1]-surfaceLoc[1]+command.getHeight()/2f;activeSlots=resolvedSlots();float unit=a.getResources().getDisplayMetrics().density;points=KineticMath.fan(a.surface.getWidth(),a.surface.getHeight(),originX,originY,unit,activeSlots.length);float itemWidth=KineticMath.slotWidth(a.surface.getWidth(),unit,activeSlots.length);int iconSize=Math.min(48,Math.max(32,Math.round(itemWidth/unit)-10));slotHit=Math.min(a.dp(34),itemWidth*.53f);selected=-1;
         aperture=new FrameLayout(a);aperture.setBackgroundColor(0xc9090b0c);aperture.setOnClickListener(v->cancelAperture());aperture.setContentDescription("Aperture shortcuts. Tap outside to close.");a.root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);a.surface.addView(aperture,new FrameLayout.LayoutParams(-1,-1));aperture.addView(new Orbit(),new FrameLayout.LayoutParams(-1,-1));slots=new View[activeSlots.length];
         for(int i=0;i<activeSlots.length;i++){final String key=activeSlots[i];LinearLayout item=a.vertical();item.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);FrameLayout iconFrame=new FrameLayout(a);iconFrame.setBackground(a.shape(0xff202326,iconSize/2,FieldActivity.AMBER));View icon=slotIcon(key,i,iconSize);int inner=icon instanceof ImageView?a.dp(iconSize-12):a.dp(iconSize);iconFrame.addView(icon,new FrameLayout.LayoutParams(inner,inner,Gravity.CENTER));item.addView(iconFrame,new LinearLayout.LayoutParams(a.dp(iconSize),a.dp(iconSize)));TextView name=a.text(label(key),11,FieldActivity.INK,false);name.setGravity(Gravity.CENTER);name.setSingleLine();name.setEllipsize(android.text.TextUtils.TruncateAt.END);a.fill(item,name);item.setContentDescription(label(key));item.setFocusable(true);item.setOnClickListener(v->run(key));slots[i]=item;FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(Math.round(itemWidth),a.dp(iconSize+20));lp.leftMargin=Math.round(points[i][0]-itemWidth/2);lp.topMargin=Math.round(points[i][1]-a.dp(iconSize)/2f);aperture.addView(item,lp);if(motion()){item.setAlpha(0);item.setTranslationX(originX-points[i][0]);item.setTranslationY(originY-points[i][1]);item.setScaleX(.55f);item.setScaleY(.55f);item.animate().alpha(1).translationX(0).translationY(0).scaleX(1).scaleY(1).setStartDelay(i*22).setDuration(260).setInterpolator(new android.view.animation.OvershootInterpolator(.8f)).start();}}
@@ -154,16 +158,21 @@ final class Kinetic implements SensorEventListener {
     void openTimeline(TimelineItem item){if(item.key!=null){FieldActivity.AppEntry app=a.find(item.key);if(app!=null&&!a.hiddenApps.contains(item.key))a.launch(app);return;}if(item.alarm!=null)try{item.alarm.send();return;}catch(android.app.PendingIntent.CanceledException|RuntimeException ignored){}a.openSystem(new android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS));}
     final class Orbit extends View {final Paint p=new Paint(3);Orbit(){super(a);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}@Override protected void onDraw(Canvas c){p.setColor(FieldActivity.AMBER);p.setAlpha(65);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(a.dp(1));for(float[] q:points)c.drawLine(originX,originY,q[0],q[1],p);for(int i=1;i<3;i++)c.drawCircle(originX,originY,a.dp(i*45),p);}}
     final class Atmosphere extends View {
-        final Paint p=new Paint(3); RadialGradient gradient; int gradientColor; final int step=a.dp(24); final float falloff=2f*a.dp(75)*a.dp(75);
+        final Paint p=new Paint(3); RadialGradient gradient,upperGlow; int gradientColor; final int step=a.dp(24); final float falloff=2f*a.dp(75)*a.dp(75);
         Atmosphere(){super(a);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
-        @Override protected void onSizeChanged(int w,int h,int ow,int oh){gradient=null;}
+        @Override protected void onSizeChanged(int w,int h,int ow,int oh){gradient=upperGlow=null;}
         @Override protected void onDraw(Canvas c){
             if(a.drawer||!motion()||!isShown())return;
-            long now=SystemClock.elapsedRealtime(),age=now-touchedAt;float fade=age>=0&&age<650?1-age/650f:0;
-            float beat=glowPulse(),particle=particlePulse();boolean ambient=enabled("kineticAtmosphere")&&(playing||a.charging);boolean dots=enabled("kineticParticles")&&(fade>0||ambient);
-            if(ambient&&(a.charging||beat>0)){
-                if(gradient==null||gradientColor!=FieldActivity.AMBER){gradientColor=FieldActivity.AMBER;gradient=new RadialGradient(getWidth()*.5f,getHeight()*.58f,Math.max(1,getWidth()*.85f),new int[]{a.accentTint(255),a.accentTint(0)},null,Shader.TileMode.CLAMP);}
-                p.setColor(Color.WHITE);p.setAlpha((int)Math.min(185,(a.charging?18:0)+beat*165));p.setShader(gradient);c.drawRect(0,0,getWidth(),getHeight(),p);p.setShader(null);
+            long now=SystemClock.elapsedRealtime(),age=now-touchedAt;float fade=age>=0&&age<650?1-age/650f:0;fade=fade*fade*(3-2*fade);
+            float beat=glowPulse(),bass=bassPulse(),mid=midPulse(),particle=particlePulse();
+            boolean ambient=enabled("kineticAtmosphere")&&(playing||a.charging||resonanceVisible());boolean dots=enabled("kineticParticles")&&(fade>0||ambient);
+            if(ambient&&(a.charging||beat>0||bass>0||mid>0)){
+                if(gradient==null||gradientColor!=FieldActivity.AMBER){gradientColor=FieldActivity.AMBER;int[] colors={a.accentTint(255),a.accentTint(85),a.accentTint(0)};float[] stops={0,.42f,1};gradient=new RadialGradient(getWidth()*.5f,getHeight()*.78f,Math.max(1,getWidth()*1.08f),colors,stops,Shader.TileMode.CLAMP);upperGlow=new RadialGradient(getWidth()*.5f,getHeight()*.25f,Math.max(1,getWidth()*.85f),colors,stops,Shader.TileMode.CLAMP);}
+                p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);p.setAlpha((int)Math.min(210,(a.charging?18:0)+bass*115+beat*125));p.setShader(gradient);c.drawRect(0,0,getWidth(),getHeight(),p);
+                p.setAlpha((int)Math.min(125,mid*185));p.setShader(upperGlow);c.drawRect(0,0,getWidth(),getHeight(),p);p.setShader(null);
             }
-            if(dots){float wave=now/220f;for(int y=step;y<getHeight();y+=step)for(int x=step;x<getWidth();x+=step){float dx=x-touchX,dy=y-touchY;float f=fade>0?fade*(float)Math.exp(-(dx*dx+dy*dy)/falloff):0;float ripple=particle>0?(float)Math.sin(wave+y*.018+x*.008)*particle:0;p.setColor(a.accentTint((int)Math.min(185,5+f*85+particle*95)));c.drawCircle(x+dx*f*.23f+ripple*a.dp(3),y+dy*f*.23f+ripple*a.dp(5),Math.max(1,a.dp(1)*(1+f+particle*1.5f)),p);}}
-            if(fade>0||ambient&&playing&&enabled("kineticResonance")&&(glow>0||particles>0&&dots)
+            if(dots){float wave=now/650f;for(int y=step;y<getHeight();y+=step)for(int x=step;x<getWidth();x+=step){float dx=x-touchX,dy=y-touchY;float f=fade>0?fade*(float)Math.exp(-(dx*dx+dy*dy)/falloff):0;float ripple=particle>0?(float)Math.sin(wave+y*.018+x*.008)*particle:0;int alpha=(int)Math.min(150,f*85+particle*160);if(alpha<1)continue;p.setColor(a.accentTint(alpha/4));c.drawCircle(x+dx*f*.23f+ripple*a.dp(4),y+dy*f*.23f+ripple*a.dp(7),Math.max(1,a.dp(2)*(1+f+particle)),p);p.setColor(a.accentTint(alpha));c.drawCircle(x+dx*f*.23f+ripple*a.dp(4),y+dy*f*.23f+ripple*a.dp(7),Math.max(1,a.dp(1)*(1+f+particle*.8f)),p);}}
+            if(fade>0||ambient&&resonanceAnimating()&&(glow>0||particles>0&&dots))postInvalidateOnAnimation();
+        }
+    }
+}
