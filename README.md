@@ -1,6 +1,13 @@
-# Headache Launcher 2.3.0 — Cohesion
+# Headache Launcher 2.3.1 — Destinations
 A native Java Android HOME application. Graphite, restrained amber, large clock and date, a live battery strip, up to four pinned applications, and a search-first application drawer. No third-party libraries, Internet permission, ads, analytics, root, or paid widgets. It changes only the default launcher and installs its own package. V1 utilities are untouched.
 
+
+## 2.3.1 — Destinations
+- Native Android publisher-pinned shortcuts are now first-class destinations, separate from ordinary web links. In an app that exposes Add to home screen (e.g. a project), confirm the Android pin while Headache is the default launcher. Find it under Shortcuts → Destinations; no URL is required.
+- Search pinned, enabled destinations by label or explicit alias alongside apps. Learning and recent-launch identity are independent for each publisher, Android user profile and shortcut ID. Destination auto-launch is restricted to an explicit alias, learned selection in Adaptive mode, or a decisive exact label, subject to the existing launch mode. The alphabet browse remains apps-only.
+- Long-press a destination → Add to Aperture or Add search alias. The Aperture selector distinguishes apps, destinations and actions; destinations have a rounded-square frame and route glyph, ordinary apps a circle, actions a filled circle. Separate destinations from the same publisher are not deduplicated against each other or the parent app. The parent app menu exposes App destinations for published dynamic, manifest and already-pinned shortcuts in the current profile. Some apps publish only through their internal Add to home screen workflow.
+- Native pin launch uses Android LauncherApps.startShortcut, not URL reconstruction. Disabled or unavailable shortcuts cannot auto-launch; their saved shelf entry remains until removed. Removing a destination cleans its aliases, history and Aperture assignments and attempts to unpin only that shortcut. Publisher state is refreshed when the launcher resumes.
+- Existing application ID, signing path, app pins, preferences, web links, Harmonics and Homeward retained. APK output `build/Headache-Launcher-v2.3.1.apk`. Source validation only; verify the actual ChatGPT project shortcut on the device.
 
 ## 2.3.0 — Cohesion
 - **Spectral command:** the search control has an accent-aware feathered halo and 24-band orbital trace. Bass expands the ring slightly, mids brighten its inner contour and individual FFT bands animate the outer segments. It honors existing intensity, smoothing, reduced-motion and battery gates. Cards use subtle graphite depth.

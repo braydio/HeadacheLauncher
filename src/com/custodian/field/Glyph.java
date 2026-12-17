@@ -15,6 +15,7 @@ class Glyph extends View {
     @Override public CharSequence getAccessibilityClassName(){return isClickable()?"android.widget.Button":super.getAccessibilityClassName();}
     @Override protected void onDraw(Canvas c){super.onDraw(c);float d=Math.min(Math.min(getWidth(),getHeight()),size*getResources().getDisplayMetrics().density);c.save();c.translate((getWidth()-d)/2,(getHeight()-d)/2);c.scale(d/24,d/24);p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.65f);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
         switch(kind){
+            case "destination":c.drawRoundRect(3,5,17,21,3,3,p);c.drawLine(12,12,21,3,p);c.drawLine(15,3,21,3,p);c.drawLine(21,3,21,9,p);break;
             case "mic":c.drawRoundRect(9,2,15,15,3,3,p);c.drawArc(5,5,19,19,0,180,false,p);c.drawLine(12,19,12,22,p);c.drawLine(8,22,16,22,p);break;
             case "navigation":Path nav=new Path();nav.moveTo(3,10);nav.lineTo(21,3);nav.lineTo(14,21);nav.lineTo(11,13);nav.close();c.drawPath(nav,p);break;
             case "capture":for(int i=0;i<4;i++){c.save();c.rotate(i*90,12,12);c.drawLine(3,8,3,3,p);c.drawLine(3,3,8,3,p);c.restore();}c.drawCircle(12,12,3,p);break;

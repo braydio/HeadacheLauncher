@@ -67,9 +67,22 @@ final class ShortcutShelf extends LinearLayout {
         setVisibility(VISIBLE);
         if(!pins.isEmpty())group("Pinned",pins,true);
         if(!recents.isEmpty())group("Recent",recents,false);
-        if(!a.personal.items.isEmpty()){a.line(body);TextView title=a.text("Links & shortcuts",12,FieldActivity.MUTED,false);title.setPadding(a.dp(8),a.dp(10),0,a.dp(3));a.fill(body,title);for(PersonalShortcuts.Item item:a.personal.items){LinearLayout row=a.horizontal();row.setMinimumHeight(a.dp(48));a.iconIn(row,a.icon("link",FieldActivity.AMBER,20,null,null),36,48);TextView label=a.text(item.name,17,FieldActivity.INK,false);label.setSingleLine();label.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(label,new LinearLayout.LayoutParams(0,-2,1));row.setOnClickListener(v->a.personal.open(item));row.setOnLongClickListener(v->{a.personal.menu(item);return true;});row.setFocusable(true);a.ripple(row);a.fill(body,row);}}
-        a.space(body,6);a.fill(body,a.action("Add link  +",()->a.personal.editor(null,null)));
+        personalGroup(true);personalGroup(false);
+        a.space(body,6);a.fill(body,a.action("Add web link  +",()->a.personal.editor(null,null)));
         snap();
+    }
+
+    private void personalGroup(boolean nativePins){
+        boolean first=true;
+        for(PersonalShortcuts.Item item:a.personal.items){
+            if(item.nativePin()!=nativePins)continue;
+            if(first){first=false;if(body.getChildCount()>0)a.line(body);TextView title=a.text(nativePins?"Destinations":"Web links",12,FieldActivity.MUTED,false);title.setPadding(a.dp(8),a.dp(10),0,a.dp(3));a.fill(body,title);}
+            LinearLayout row=a.horizontal();row.setMinimumHeight(a.dp(48));
+            a.iconIn(row,a.icon(nativePins?"destination":"link",FieldActivity.AMBER,20,null,null),36,48);
+            TextView label=a.text(item.name,17,FieldActivity.INK,false);label.setSingleLine();label.setEllipsize(android.text.TextUtils.TruncateAt.END);row.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+            if(nativePins){row.setContentDescription(item.name+", destination, "+a.personal.publisher(item));if(a.personal.entry(item)==null)label.setTextColor(FieldActivity.MUTED);}
+            row.setOnClickListener(v->a.personal.open(item));row.setOnLongClickListener(v->{a.personal.menu(item);return true;});row.setFocusable(true);a.ripple(row);a.fill(body,row);
+        }
     }
 
     private void group(String title,List<String> keys,boolean pinned) {

@@ -33,3 +33,5 @@ javac -d "$TMP" src/com/custodian/field/FrequencyResponse.java tests/FrequencyRe
 java -cp "$TMP" com.custodian.field.FrequencyResponseTest
 javac -d "$TMP" src/com/custodian/field/ContextActionPolicy.java src/com/custodian/field/ReactiveLogic.java tests/ContextActionPolicyTest.java
 java -cp "$TMP" com.custodian.field.ContextActionPolicyTest
+javac -d "$TMP" src/com/custodian/field/DestinationKey.java src/com/custodian/field/ReactiveLogic.java src/com/custodian/field/SearchRank.java src/com/custodian/field/AdaptiveSearch.java tests/DestinationKeyTest.java
+java -cp "$TMP" com.custodian.field.DestinationKeyTest

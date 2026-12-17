@@ -1,4 +1,4 @@
-# HeadacheLauncher v2.3.0 — local Pixel provisioning and acceptance
+# HeadacheLauncher v2.3.1 — local Pixel provisioning and acceptance
 
 ## Objective
 Build and upgrade the existing launcher on the Android device over authorized ADB, then configure the interactive widgets, Muse and SSH to `user@host`. Preserve existing launcher preferences, widgets, signing key and other apps. Use the existing workstation account. Do not push this personal configuration or avatar to the public repository. No factory reset, root, bootloader unlocking, uninstall/reinstall, new SSH exposure or bypass of Android security prompts is necessary.
@@ -15,7 +15,7 @@ adb shell dumpsys package com.custodian.field | grep -E 'versionName=|versionCod
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 ```
 
-If the SDK is missing, the installer acquires pinned official Google tools; accept licenses on the local machine. If compilation fails, fix the actual compiler error against SDK 35 and repeat. If signature mismatch occurs, recover the previous local signing key; do not uninstall the existing launcher. Verify version 2.3.0 and HOME resolves to `com.custodian.field/.FieldActivity` or guide the owner to choose it in Default apps. Preserve the original home backup.
+If the SDK is missing, the installer acquires pinned official Google tools; accept licenses on the local machine. If compilation fails, fix the actual compiler error against SDK 35 and repeat. If signature mismatch occurs, recover the previous local signing key; do not uninstall the existing launcher. Verify version 2.3.1 and HOME resolves to `com.custodian.field/.FieldActivity` or guide the owner to choose it in Default apps. Preserve the original home backup.
 
 ## 2. Optional permissions
 Explain that notification access enables reading Spotify's active media session (the launcher does not read notification bodies); system-write access enables brightness changes. Open the respective screens via ADB, then have the owner approve each optional permission on the phone:
@@ -122,3 +122,8 @@ Verify the Android label is Headache Launcher and the package is still com.custo
 - Assign Voice Access, Navigate home and Screenshot via Voice Access to arbitrary Aperture slots; try tap and drag/release. Voice Access must be installed/enabled by the owner. Capture opens Voice Access and prompts the spoken screenshot command, not an independent global screenshot service.
 - Set Homeward destination locally, connect the intended stereo, choose Car audio in settings. Verify one compact row appears for the selected audio output, not other headphones; tap or dismiss, disconnect, reconnect; verify address and car selection survive upgrade. Test fallback if Maps unavailable. No location permission or continuous background monitoring.
 - Compare the spectral command ring across accents, music genres, silence, motion off and power saver. Verify no flicker, clipping or continuous animation at rest and measure device battery impact before declaring readiness.
+
+## V2.3.1 destinations acceptance
+- Set Headache as default launcher; in ChatGPT long-press a project and choose Add to home screen. Confirm the actual native pin request, expand Shortcuts → Destinations and open it. Verify the project itself opens, not merely ChatGPT or a browser. If publisher does not issue the standard request, report actual behavior without inventing a deep link.
+- Long-press the destination to assign an alias and Aperture slot; verify explicit and configured auto-launch, exact destination identity, independent parent app and multiple projects, clock recents, process recreation, and upgrade persistence. Remove one project and verify other pins survive.
+- Long-press an installed app → App destinations; pin a published shortcut if available. Confirm unavailable/disabled shortcuts cannot auto-launch, web links remain separate, and no app uninstallation is offered for destinations. Verify all three icon treatments and 5/7/9 layouts.
