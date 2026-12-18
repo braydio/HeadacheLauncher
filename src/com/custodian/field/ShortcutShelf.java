@@ -67,6 +67,7 @@ final class ShortcutShelf extends LinearLayout {
         setVisibility(VISIBLE);
         if(!pins.isEmpty())group("Pinned",pins,true);
         if(!recents.isEmpty())group("Recent",recents,false);
+        a.space(body,6);a.fill(body,a.action("Ephemera",a.ephemera::review));
         personalGroup(true);personalGroup(false);
         a.space(body,6);a.fill(body,a.action("Add web link  +",()->a.personal.editor(null,null)));
         snap();

@@ -37,3 +37,6 @@ javac -d "$TMP" src/com/custodian/field/DestinationKey.java src/com/custodian/fi
 java -cp "$TMP" com.custodian.field.DestinationKeyTest
 javac -d "$TMP" src/com/custodian/field/WeatherLogic.java tests/WeatherLogicTest.java
 java -cp "$TMP" com.custodian.field.WeatherLogicTest
+javac -d "$TMP" src/com/custodian/field/EphemeraLogic.java src/com/custodian/field/ReactiveLogic.java tests/EphemeraLogicTest.java
+java -cp "$TMP" com.custodian.field.EphemeraLogicTest
+bash -n setup-workstation-update.sh

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.custodian.field" android:versionCode="233" android:versionName="2.3.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.custodian.field" android:versionCode="234" android:versionName="2.3.4">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -8,14 +8,22 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="com.termux.permission.RUN_COMMAND"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.MANAGE_MEDIA"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
     <queries><package android:name="com.google.android.apps.accessibility.voiceaccess"/><package android:name="com.google.android.apps.maps"/><package android:name="com.termux"/><package android:name="com.spotify.music"/><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent></queries>
     <application android:label="Headache Launcher" android:icon="@drawable/mark" android:theme="@style/FieldTheme" android:allowBackup="false" android:supportsRtl="true">
+        <provider android:name=".EphemeraProvider" android:authorities="com.custodian.field.ephemera" android:exported="false" android:grantUriPermissions="true"/>
+        <receiver android:name=".EphemeraTransferResult" android:exported="false"/>
         <service android:name=".MediaAccess" android:exported="true" android:label="Headache Launcher media access" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter></service>
         <activity android:name=".FieldActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize|stateAlwaysHidden">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
             <intent-filter><action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
             <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
+            <intent-filter android:label="Ephemera · Send &amp; Forget"><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/><data android:mimeType="video/*"/></intent-filter>
         </activity>
     </application>
 </manifest>

@@ -38,7 +38,7 @@ The version ranges below are directional, not deadlines or mandatory feature che
 
 Every release records scope, observed validation, limitations and unresolved issues. Source validation is not equivalent to native compilation or device acceptance. Do not claim a milestone is complete merely because the version number changed. For public readiness, maintain a baseline of representative search, navigation, screen capture, media, setup and upgrade workflows; compare measured performance and tester feedback over time.
 
-## Current state: 2.3.3 Homeward continuity / Cohesion candidate
+## Current state: 2.3.4 Ephemera / Cohesion candidate
 
 2.2.2 Harmonics source is the baseline. This iteration explores a refined spectral command control and first Utility Actions / Homeward implementation without adding location tracking, new accessibility services or commercial gates. The source release advances the roadmap; its on-device visual, compatibility and daily-use acceptance remains open.
 
@@ -47,3 +47,5 @@ Destinations extends the Intuition experiment: app launches, publisher-pinned de
 Atmosphere adds another daily-driver test: glanceable weather without creating a permanent card or distracting status text. Evaluate clock/battery/companion fit across sizes, whether weather replaces repeated app launches, forecast freshness and idle impact, network-denial behavior, and permission discoverability. Commercial readiness includes provider terms, attribution and weather endpoint sustainability. Weather remains optional; these are outcome checks, not milestones gated on a specific feature.
 
 Homeward continuity addresses a daily-driver interruption: returning to the launcher during active navigation must leave the car-context action available. Verify repeated launch/resume, route-ended restart, and stereo disconnect/reconnect without exposing unrelated notifications or requiring an additional permission.
+
+Ephemera explores eliminating recurring disposable-media cleanup and workstation update friction. Measure reduction in gallery clutter and update steps while preserving user control, recoverable trash, opted-in permissions and verified delivery. Evaluate the dialog theme across all accents and Android font sizes. Public readiness includes scoped media permission policy and a production update/distribution mechanism independent of a personal workstation.

@@ -1,4 +1,4 @@
-# HeadacheLauncher v2.3.3 — local Pixel provisioning and acceptance
+# HeadacheLauncher v2.3.4 — local Pixel provisioning and acceptance
 
 ## Objective
 Build and upgrade the existing launcher on the Android device over authorized ADB, then configure the interactive widgets, Muse and SSH to `user@host`. Preserve existing launcher preferences, widgets, signing key and other apps. Use the existing workstation account. Do not push this personal configuration or avatar to the public repository. No factory reset, root, bootloader unlocking, uninstall/reinstall, new SSH exposure or bypass of Android security prompts is necessary.
@@ -141,3 +141,10 @@ Verify the Android label is Headache Launcher and the package is still com.custo
 - With media access granted and Maps actively navigating, verify a repeat tap reopens existing guidance without replacing it where Maps exposes a usable navigation-category action. End navigation and tap again; verify fresh home directions. Hold during active navigation to request a new route home.
 - Revoke media access or enter a Maps version with no accessible navigation notification; confirm direct home directions still work, and visibility remains independent of notification state.
 - Disconnect and reconnect selected stereo; verify hide/reappear and existing configuration survives in-place upgrade. No notification text logging or collection.
+
+
+## V2.3.4 Ephemera and phone update
+- In the existing GitHub checkout on Archdesk: git pull --ff-only origin main; ./test.sh; ./install.sh; ./setup-workstation-update.sh [optional exact adb serial]. Verify the original signing key and device selection. Run Termux SSH with the saved target as before. On phone, open Settings → System → Update Headache Launcher; confirm the SSH command runs the wrapper and no separate ZIP/Codex flow is needed. Test disconnected ADB, ambiguous devices, wrong device and dirty tracked checkout by inspection or isolated fixture, not by changing user state. Wireless debugging remains Android-controlled.
+- Termux must have storage access (termux-setup-storage), allow-external-apps=true and a working noninteractive SSH key/known host. Share a disposable fixture screenshot/video to Ephemera; test copy and share, verify private staged copy opens, queue and expiry; for send, compare SHA on workstation, then assert queue only after callback success. Failed transfer must not queue original. Google Photos and other provider URIs may not expose a MediaStore original: preserve those originals, show result.
+- With user-approved photo/video permission, enable screenshot/recording retention; test expired vs fresh screenshot, normal Camera photo, favorite, Keep, modified file, unknown URI, and one batch Android trash confirmation. Use disposable fixture media, not existing personal photos. Only enable automatic trash with the owner's explicit choice and Media management access; verify expiry threshold and undo via Android trash.
+- Capture from Aperture Scratch Camera; check original stays outside gallery, can be copied/shared/explicitly saved. Test camera cancellation and activity recreation. Check selected rows, sliders, switches, text inputs and list dialogs in each accent; Android-owned system permission and trash dialogs are not themed.

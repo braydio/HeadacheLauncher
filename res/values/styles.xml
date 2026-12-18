@@ -6,4 +6,12 @@
 <style name="FieldRose" parent="FieldTheme"><item name="android:colorAccent">#D99B9D</item></style>
 <style name="FieldViolet" parent="FieldTheme"><item name="android:colorAccent">#B8A3DC</item></style>
 <style name="FieldMono" parent="FieldTheme"><item name="android:colorAccent">#C9CAC7</item></style>
+<style name="FieldDialog" parent="android:style/Theme.Material.Dialog.Alert">
+<item name="android:colorAccent">#C5A36B</item><item name="android:colorBackground">#16181A</item><item name="android:colorForeground">#EEECE7</item><item name="android:textColorPrimary">#EEECE7</item><item name="android:textColorSecondary">#A0A4A7</item><item name="android:fontFamily">sans</item><item name="android:windowMinWidthMajor">80%</item><item name="android:windowMinWidthMinor">94%</item>
+</style>
+<style name="FieldDialogIce" parent="FieldDialog"><item name="android:colorAccent">#83B6D8</item></style>
+<style name="FieldDialogSage" parent="FieldDialog"><item name="android:colorAccent">#92BA9B</item></style>
+<style name="FieldDialogRose" parent="FieldDialog"><item name="android:colorAccent">#D99B9D</item></style>
+<style name="FieldDialogViolet" parent="FieldDialog"><item name="android:colorAccent">#B8A3DC</item></style>
+<style name="FieldDialogMono" parent="FieldDialog"><item name="android:colorAccent">#C9CAC7</item></style>
 </resources>

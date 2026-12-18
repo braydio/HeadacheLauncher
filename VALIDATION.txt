@@ -1,5 +1,5 @@
-Headache Launcher v2.3.3 — source validation
-Baseline: v2.3.2 Atmosphere, main 6f50a8485b27de30e8a9d7aaa53ddd26cf13c760.
-455,081 pure Java assertions passed, including 43 utility/context assertions (18 added). Repeated same-connection visibility, disabled/disconnected transitions, and strict navigation-notification matching covered.
-55 Java files syntax-parsed without errors; XML and shell syntax checked.
-Android SDK, ADB and original signing key unavailable; APK compilation and Pixel-specific Maps notification/route resume behavior remain untested. No APK built or installed.
+Headache Launcher v2.3.4 — source validation
+Baseline: v2.3.3 Homeward continuity, main f4bf020cd7d43dd7e7c9a13b750f3130e9956a79.
+455,105 pure Java assertions passed, including 24 Ephemera tests of retention, folder rules, URI eligibility, transfer receipt, and command mapping.
+61 Java files syntax-parsed; manifest/style XML and shell scripts syntax checked. Mocked workstation git/ADB flow exercised: successful test/install dispatch and refusal of non-Pixel target passed.
+Android SDK, ADB and original signing key unavailable. Native build, permission and media-provider behavior, Termux callback/SSH transfer, visual pass and actual workstation updater installation remain unverified; no APK built or installed.
