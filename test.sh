@@ -35,3 +35,5 @@ javac -d "$TMP" src/com/custodian/field/ContextActionPolicy.java src/com/custodi
 java -cp "$TMP" com.custodian.field.ContextActionPolicyTest
 javac -d "$TMP" src/com/custodian/field/DestinationKey.java src/com/custodian/field/ReactiveLogic.java src/com/custodian/field/SearchRank.java src/com/custodian/field/AdaptiveSearch.java tests/DestinationKeyTest.java
 java -cp "$TMP" com.custodian.field.DestinationKeyTest
+javac -d "$TMP" src/com/custodian/field/WeatherLogic.java tests/WeatherLogicTest.java
+java -cp "$TMP" com.custodian.field.WeatherLogicTest

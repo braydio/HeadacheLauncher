@@ -1,4 +1,4 @@
-# HeadacheLauncher v2.3.1 — local Pixel provisioning and acceptance
+# HeadacheLauncher v2.3.2 — local Pixel provisioning and acceptance
 
 ## Objective
 Build and upgrade the existing launcher on the Android device over authorized ADB, then configure the interactive widgets, Muse and SSH to `user@host`. Preserve existing launcher preferences, widgets, signing key and other apps. Use the existing workstation account. Do not push this personal configuration or avatar to the public repository. No factory reset, root, bootloader unlocking, uninstall/reinstall, new SSH exposure or bypass of Android security prompts is necessary.
@@ -127,3 +127,10 @@ Verify the Android label is Headache Launcher and the package is still com.custo
 - Set Headache as default launcher; in ChatGPT long-press a project and choose Add to home screen. Confirm the actual native pin request, expand Shortcuts → Destinations and open it. Verify the project itself opens, not merely ChatGPT or a browser. If publisher does not issue the standard request, report actual behavior without inventing a deep link.
 - Long-press the destination to assign an alias and Aperture slot; verify explicit and configured auto-launch, exact destination identity, independent parent app and multiple projects, clock recents, process recreation, and upgrade persistence. Remove one project and verify other pins survive.
 - Long-press an installed app → App destinations; pin a published shortcut if available. Confirm unavailable/disabled shortcuts cannot auto-launch, web links remain separate, and no app uninstallation is offered for destinations. Verify all three icon treatments and 5/7/9 layouts.
+
+
+## V2.3.2 Atmosphere acceptance
+- Reuse original signing key and install in place; run test.sh then install.sh. Check clock, battery, charge indication, and date with all three sizing choices and persistent companion enabled/disabled; no clipping in 12/24-hour time or enlarged Android font settings.
+- Enable Weather, select a city and verify current conditions, horizontal cycling, 12-hour forecast, long-press settings, units and disable/hide. Check missing connectivity, cached data, and expiry. Confirm city selection handles identical names.
+- Optional follow mode: grant approximate location, verify city-scale rounded coordinates, deny/revoke permission, return from another app, and confirm no background permission requested. On Android 26–29, follow uses recent network-provider location only.
+- Enable optional weather ambience under rain/snow/fog; verify subtle animations respect reduced motion, app drawer, power saving and audio resonance. Validate on the actual Pixel; no claim of device acceptance from source tests alone.

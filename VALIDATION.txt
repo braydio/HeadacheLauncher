@@ -1,6 +1,5 @@
-Headache Launcher v2.3.1 — source validation
-Baseline: v2.3.0 Cohesion, main 821a7e36eb00b8c31483f9b8ebf78dc9a383cb63.
-455,043 pure Java test assertions passed including 21 new destination identity, alias and launch-policy checks.
-52 Java files syntax-parsed without errors; XML and shell syntax checked.
-Android SDK, ADB and original signing key unavailable; Android compile, on-device pin acceptance (including ChatGPT), and visual checks remain outstanding. No APK built or installed.
-Native publisher shortcuts are scoped to Headache's own Android pins, not another launcher's private pins. User must pin again if the original pin belongs to a different launcher.
+Headache Launcher v2.3.2 — source validation
+Baseline: v2.3.1 Destinations, main e39585b31857e27f33d4a1af1d1855ca124d916b.
+455,063 pure Java assertions passed, including 20 weather logic checks.
+55 Java files syntax-parsed without errors; manifest XML and shell scripts syntax checked.
+Android SDK, ADB and original signing key unavailable; APK compilation, live forecast/location behavior, visual checks, motion and upgrade acceptance remain outstanding. No APK built or installed.

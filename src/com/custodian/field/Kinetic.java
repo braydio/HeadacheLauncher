@@ -173,6 +173,23 @@ final class Kinetic implements SensorEventListener {
                 p.setAlpha((int)Math.min(125,mid*185));p.setShader(upperGlow);c.drawRect(0,0,getWidth(),getHeight(),p);p.setShader(null);
             }
             if(dots){float wave=now/650f;for(int y=step;y<getHeight();y+=step)for(int x=step;x<getWidth();x+=step){float dx=x-touchX,dy=y-touchY;float f=fade>0?fade*(float)Math.exp(-(dx*dx+dy*dy)/falloff):0;float ripple=particle>0?(float)Math.sin(wave+y*.018+x*.008)*particle:0;int alpha=(int)Math.min(150,f*85+particle*160);if(alpha<1)continue;p.setColor(a.accentTint(alpha/4));c.drawCircle(x+dx*f*.23f+ripple*a.dp(4),y+dy*f*.23f+ripple*a.dp(7),Math.max(1,a.dp(2)*(1+f+particle)),p);p.setColor(a.accentTint(alpha));c.drawCircle(x+dx*f*.23f+ripple*a.dp(4),y+dy*f*.23f+ripple*a.dp(7),Math.max(1,a.dp(1)*(1+f+particle*.8f)),p);}}
+            int weather=a.weather==null?0:a.weather.effect();
+            if(weather!=0){
+                p.setShader(null);p.setStyle(Paint.Style.FILL);
+                float w=getWidth(),h=getHeight();if(w>0&&h>0){
+                    // Sparse, slow particles with a soft edge fade; never a strobe or full-screen flash.
+                    for(int i=0;i<(weather==3?7:20);i++){
+                        float speed=weather==1?.065f:weather==2?.018f:.008f;
+                        float y=(now*speed+i*97f)%h,x=(i*127f+now*(weather==1?.012f:.006f))%w;
+                        float envelope=Math.min(1,Math.min(y/h,(h-y)/h)*6);
+                        p.setColor(a.accentTint((int)(envelope*(weather==3?8:25))));
+                        if(weather==1){p.setStrokeWidth(a.dp(1));c.drawLine(x,y,x+a.dp(3),y+a.dp(13),p);}
+                        else if(weather==2)c.drawCircle(x,y,a.dp(1.5f),p);
+                        else {p.setShader(new RadialGradient(x,y,Math.max(1,w*.32f),new int[]{a.accentTint((int)(envelope*10)),a.accentTint(0)},null,Shader.TileMode.CLAMP));c.drawCircle(x,y,w*.32f,p);p.setShader(null);}
+                    }
+                    postInvalidateDelayed(50);
+                }
+            }
             if(fade>0||ambient&&resonanceAnimating()&&(glow>0||particles>0&&dots))postInvalidateOnAnimation();
         }
     }

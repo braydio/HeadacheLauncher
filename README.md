@@ -1,6 +1,14 @@
-# Headache Launcher 2.3.1 — Destinations
-A native Java Android HOME application. Graphite, restrained amber, large clock and date, a live battery strip, up to four pinned applications, and a search-first application drawer. No third-party libraries, Internet permission, ads, analytics, root, or paid widgets. It changes only the default launcher and installs its own package. V1 utilities are untouched.
+# Headache Launcher 2.3.2 — Atmosphere
+A native Java Android HOME application. Graphite, restrained amber, large clock and date, a live battery strip, up to four pinned applications, and a search-first application drawer. No third-party libraries, ads, analytics, root, or paid widgets. Internet access is used only for opt-in weather. It changes only the default launcher and installs its own package. V1 utilities are untouched.
 
+
+## 2.3.2 — Atmosphere
+- Battery indicator, charge pulse and percentage now sit beside the clock; compact, medium and large information sizes remain available. Date and optional weather form a quiet second information tier. The persistent companion and clock scrub remain intact.
+- Settings → Weather → Choose fixed city. Weather is off until enabled. Choose a city from the returned results, or explicitly opt into approximate device location. Swipe across the weather line for current conditions, six-hour precipitation probability, and daily high/low; tap for a 12-hour forecast and hold for settings. Missing or expired data is hidden rather than replaced by a status message. Upcoming rain appears when probability reaches 50% within six hours. Fahrenheit is the default; Celsius is selectable.
+- Optional accent-aware rain, snow and fog ambience is off by default; it follows existing reduced-motion, foreground and low-battery gates, with slow sparse movement and no flashes. Weather remains separate from audio resonance.
+- Forecasts and city search use Open-Meteo over HTTPS, attributed in the forecast. The optional approximate location is rounded to 0.05 degrees before storage or transmission; no background location permission. Forecast refresh is at most once per 30 minutes on active home (five-minute retry on failure); a successful result is cached for at most two hours. A request already started may finish after leaving home. Weather is not a prerequisite to the launcher.
+- The free Open-Meteo service is noncommercial; a commercial deployment requires a suitable licensed endpoint or replacement provider. See https://open-meteo.com/ and https://open-meteo.com/en/terms.
+- No application ID/signing changes; existing pins, preferences and widgets survive an in-place upgrade. APK output: `build/Headache-Launcher-v2.3.2.apk`. Device compilation and visual/live API acceptance remain outstanding.
 
 ## 2.3.1 — Destinations
 - Native Android publisher-pinned shortcuts are now first-class destinations, separate from ordinary web links. In an app that exposes Add to home screen (e.g. a project), confirm the Android pin while Headache is the default launcher. Find it under Shortcuts → Destinations; no URL is required.
