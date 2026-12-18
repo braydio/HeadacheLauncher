@@ -1,15 +1,13 @@
 package com.custodian.field;
 
-/** A single optional suggestion. Suppression lasts until an observed disconnect. */
+/** Homeward remains available throughout a selected car connection. */
 final class ContextActionPolicy {
-    private String connection="";
-    private boolean dismissed;
     boolean update(String destination,String selected,boolean present,boolean enabled){
-        String next=present&&selected!=null?selected:"";
-        if(!next.equals(connection)){connection=next;dismissed=false;}
-        return enabled&&!dismissed&&!connection.isEmpty()&&validDestination(destination);
+        return enabled&&present&&selected!=null&&!selected.isEmpty()&&validDestination(destination);
     }
-    void dismiss(){dismissed=true;}
+    static boolean canResumeNavigation(String publisher,String category,boolean ongoing,boolean hasAction){
+        return "com.google.android.apps.maps".equals(publisher)&&"navigation".equals(category)&&ongoing&&hasAction;
+    }
     static boolean validDestination(String value){
         return value!=null&&!value.trim().isEmpty()&&value.trim().length()<=240&&!value.matches("(?s).*[\\p{Cntrl}].*");
     }

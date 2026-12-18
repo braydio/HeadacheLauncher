@@ -1,6 +1,12 @@
-# Headache Launcher 2.3.2 — Atmosphere
+# Headache Launcher 2.3.3 — Homeward continuity
 A native Java Android HOME application. Graphite, restrained amber, large clock and date, a live battery strip, up to four pinned applications, and a search-first application drawer. No third-party libraries, ads, analytics, root, or paid widgets. Internet access is used only for opt-in weather. It changes only the default launcher and installs its own package. V1 utilities are untouched.
 
+
+## 2.3.3 — Homeward continuity
+- Navigate home remains on the home screen for the entire selected car-audio connection. Launching Maps, returning Home, and launching again no longer suppress it; disconnect or disable the suggestion in Settings to hide it. Removed the dismiss button.
+- Tap to resume an ongoing Google Maps navigation session when its navigation-category notification exposes a usable activity action; otherwise request fresh driving directions to the saved destination. Hold to explicitly start directions home instead of resuming the existing route. This can resume any active Maps route, not just a route started from Homeward.
+- Active-route resume reuses the optional media/notification access permission (Settings → Controls & permissions → Media and navigation access). Only on an explicit launch tap, check Maps notification metadata and its own activity action; no notification message text, destination or history is collected, stored or transmitted. Maps/Android controls whether an active route is exposed. If not, the normal directions intent is used.
+- Existing permissions, package, signing key, weather and saved Homeward settings remain unchanged. APK output: `build/Headache-Launcher-v2.3.3.apk`.
 
 ## 2.3.2 — Atmosphere
 - Battery indicator, charge pulse and percentage now sit beside the clock; compact, medium and large information sizes remain available. Date and optional weather form a quiet second information tier. The persistent companion and clock scrub remain intact.

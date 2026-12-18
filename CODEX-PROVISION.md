@@ -1,4 +1,4 @@
-# HeadacheLauncher v2.3.2 — local Pixel provisioning and acceptance
+# HeadacheLauncher v2.3.3 — local Pixel provisioning and acceptance
 
 ## Objective
 Build and upgrade the existing launcher on the Android device over authorized ADB, then configure the interactive widgets, Muse and SSH to `user@host`. Preserve existing launcher preferences, widgets, signing key and other apps. Use the existing workstation account. Do not push this personal configuration or avatar to the public repository. No factory reset, root, bootloader unlocking, uninstall/reinstall, new SSH exposure or bypass of Android security prompts is necessary.
@@ -18,7 +18,7 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
 If the SDK is missing, the installer acquires pinned official Google tools; accept licenses on the local machine. If compilation fails, fix the actual compiler error against SDK 35 and repeat. If signature mismatch occurs, recover the previous local signing key; do not uninstall the existing launcher. Verify version 2.3.1 and HOME resolves to `com.custodian.field/.FieldActivity` or guide the owner to choose it in Default apps. Preserve the original home backup.
 
 ## 2. Optional permissions
-Explain that notification access enables reading Spotify's active media session (the launcher does not read notification bodies); system-write access enables brightness changes. Open the respective screens via ADB, then have the owner approve each optional permission on the phone:
+Explain that notification access enables Spotify active media sessions and optionally resumes a Maps route using its ongoing navigation notification action (the launcher does not read notification bodies); system-write access enables brightness changes. Open the respective screens via ADB, then have the owner approve each optional permission on the phone:
 
 ```bash
 adb shell am start -a android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
@@ -134,3 +134,10 @@ Verify the Android label is Headache Launcher and the package is still com.custo
 - Enable Weather, select a city and verify current conditions, horizontal cycling, 12-hour forecast, long-press settings, units and disable/hide. Check missing connectivity, cached data, and expiry. Confirm city selection handles identical names.
 - Optional follow mode: grant approximate location, verify city-scale rounded coordinates, deny/revoke permission, return from another app, and confirm no background permission requested. On Android 26–29, follow uses recent network-provider location only.
 - Enable optional weather ambience under rain/snow/fog; verify subtle animations respect reduced motion, app drawer, power saving and audio resonance. Validate on the actual Pixel; no claim of device acceptance from source tests alone.
+
+
+## V2.3.3 Homeward continuity acceptance
+- Connect selected car audio, verify Navigate home is visible, tap, press Home, repeat; the action must remain visible until disconnect or disablement.
+- With media access granted and Maps actively navigating, verify a repeat tap reopens existing guidance without replacing it where Maps exposes a usable navigation-category action. End navigation and tap again; verify fresh home directions. Hold during active navigation to request a new route home.
+- Revoke media access or enter a Maps version with no accessible navigation notification; confirm direct home directions still work, and visibility remains independent of notification state.
+- Disconnect and reconnect selected stereo; verify hide/reappear and existing configuration survives in-place upgrade. No notification text logging or collection.

@@ -1,13 +1,11 @@
 package com.custodian.field;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.provider.Settings;
 import android.text.InputFilter;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
 import java.util.LinkedHashSet;
@@ -47,9 +45,10 @@ final class UtilityActions {
         button.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         button.setMinimumHeight(a.dp(48));
         button.setOnClickListener(v->navigate());
+        button.setOnLongClickListener(v->{navigate(true);return true;});
+        button.setContentDescription("Navigate home; hold to start a new route");
         button.setFocusable(true);a.ripple(button);
         row.addView(button,new LinearLayout.LayoutParams(0,-2,1));
-        a.iconIn(row,a.icon("clear",FieldActivity.MUTED,18,"Dismiss Homeward until disconnect",()->{policy.dismiss();update();}),48,48);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
         lp.topMargin=a.dp(10);
         parent.addView(row,lp);
@@ -84,14 +83,17 @@ final class UtilityActions {
             a.prefs.edit().putString("homewardCar",names[i]).putBoolean("homewardEnabled",true).apply();d.dismiss();update();
         }).setNeutralButton("Clear",(d,w)->{a.prefs.edit().remove("homewardCar").putBoolean("homewardEnabled",false).apply();update();}).setNegativeButton("Cancel",null).show();
     }
-    void navigate(){
+    void navigate(){navigate(false);}
+    void navigate(boolean forceNew){
         if(!ContextActionPolicy.validDestination(destination())){configureDestination();return;}
         a.cancelPending();a.hideKeyboard();
+        // Reuse Maps’ own active navigation action when the existing media permission exposes it.
+        if(!forceNew&&a.reactive.mediaAllowed()&&MediaAccess.resumeMapsNavigation())return;
         String encoded=Uri.encode(destination().trim());
         // Google Maps navigation first; standard web directions are the fallback.
         Intent maps=new Intent(Intent.ACTION_VIEW,Uri.parse("google.navigation:q="+encoded+"&mode=d")).setPackage("com.google.android.apps.maps");
-        try{a.startActivity(maps);policy.dismiss();update();return;}catch(RuntimeException ignored){}
-        try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.google.com/maps/dir/?api=1&destination="+encoded+"&travelmode=driving&dir_action=navigate")));policy.dismiss();update();}catch(RuntimeException e){toast("No navigation app available");}
+        try{a.startActivity(maps);return;}catch(RuntimeException ignored){}
+        try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.google.com/maps/dir/?api=1&destination="+encoded+"&travelmode=driving&dir_action=navigate")));}catch(RuntimeException e){toast("No navigation app available");}
     }
     void voice(boolean capture){
         a.cancelPending();a.hideKeyboard();

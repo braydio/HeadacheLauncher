@@ -8,11 +8,20 @@ public final class ContextActionPolicyTest {
         check(!p.update("home","",true,true));
         check(!p.update("home","car",false,true));
         check(!p.update("home","car",true,false));
-        check(p.update("home","car",true,true));p.dismiss();
-        check(!p.update("home","car",true,true));
+        check(p.update("home","car",true,true));
+        // Returning home after launching navigation must not hide the action.
+        for(int i=0;i<10;i++)check(p.update("home","car",true,true));
         check(!p.update("home","car",false,true));
-        check(p.update("home","car",true,true));p.dismiss();
+        check(p.update("home","car",true,true));
         check(p.update("home","other",true,true));
+        check(p.update("home","other",true,true));check(!p.update("home","other",true,false));
+        check(p.update("home","other",true,true));
+        check(ContextActionPolicy.canResumeNavigation("com.google.android.apps.maps","navigation",true,true));
+        check(!ContextActionPolicy.canResumeNavigation("com.example.other","navigation",true,true));
+        check(!ContextActionPolicy.canResumeNavigation("com.google.android.apps.maps","location_sharing",true,true));
+        check(!ContextActionPolicy.canResumeNavigation("com.google.android.apps.maps",null,true,true));
+        check(!ContextActionPolicy.canResumeNavigation("com.google.android.apps.maps","navigation",false,true));
+        check(!ContextActionPolicy.canResumeNavigation("com.google.android.apps.maps","navigation",true,false));
         check(!ContextActionPolicy.validDestination("  "));
         check(!ContextActionPolicy.validDestination("bad\naddress"));
         check(!ContextActionPolicy.validDestination(new String(new char[241]).replace((char)0, 'x')));

@@ -30,7 +30,7 @@ The version ranges below are directional, not deadlines or mandatory feature che
 
 **Experience** — Harmonics' frequency-driven light and command ring, consistent card depth, accent-aware iconography, Plate-Boy treatment, spacing and motion. Evaluate at rest and during use; avoid making audio effects a mandatory part of the interface.
 
-**Intelligence** — Utility Actions (intent search, assignable Aperture actions, Android Voice Access), Homeward (explicitly configured destination, optional car-audio trigger, dismissal), future local usage learning, context-aware shortcuts and resumption. Explore time/location cues only if they measurably help and the user opts in; do not promise geofencing or global accessibility automation without a validated mechanism.
+**Intelligence** — Utility Actions (intent search, assignable Aperture actions, Android Voice Access), Homeward (explicitly configured destination, optional car-audio trigger, persistent availability, route resumption), future local usage learning, context-aware shortcuts and resumption. Explore time/location cues only if they measurably help and the user opts in; do not promise geofencing or global accessibility automation without a validated mechanism.
 
 **Engineering** — data-preserving installs, graceful missing integrations, release reproducibility, performance and battery profiling, accessibility, device matrix, Android platform compliance and automated regression.
 
@@ -38,10 +38,12 @@ The version ranges below are directional, not deadlines or mandatory feature che
 
 Every release records scope, observed validation, limitations and unresolved issues. Source validation is not equivalent to native compilation or device acceptance. Do not claim a milestone is complete merely because the version number changed. For public readiness, maintain a baseline of representative search, navigation, screen capture, media, setup and upgrade workflows; compare measured performance and tester feedback over time.
 
-## Current state: 2.3.2 Atmosphere / Cohesion candidate
+## Current state: 2.3.3 Homeward continuity / Cohesion candidate
 
 2.2.2 Harmonics source is the baseline. This iteration explores a refined spectral command control and first Utility Actions / Homeward implementation without adding location tracking, new accessibility services or commercial gates. The source release advances the roadmap; its on-device visual, compatibility and daily-use acceptance remains open.
 
 Destinations extends the Intuition experiment: app launches, publisher-pinned destinations and utility actions share a coherent surface without conflating identity or permissions. Validate whether people can reach a recurring in-app task faster, discover native shortcuts and recover from unavailable publishers. Release readiness is still based on the outcome gates above, not a required feature list.
 
 Atmosphere adds another daily-driver test: glanceable weather without creating a permanent card or distracting status text. Evaluate clock/battery/companion fit across sizes, whether weather replaces repeated app launches, forecast freshness and idle impact, network-denial behavior, and permission discoverability. Commercial readiness includes provider terms, attribution and weather endpoint sustainability. Weather remains optional; these are outcome checks, not milestones gated on a specific feature.
+
+Homeward continuity addresses a daily-driver interruption: returning to the launcher during active navigation must leave the car-context action available. Verify repeated launch/resume, route-ended restart, and stereo disconnect/reconnect without exposing unrelated notifications or requiring an additional permission.
