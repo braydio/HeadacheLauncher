@@ -1,6 +1,13 @@
-# Headache Launcher 2.3.4 — Ephemera
+# Headache Launcher 2.3.5 — Resonance: Motion
 A native Java Android HOME application. Graphite, restrained amber, large clock and date, a live battery strip, up to four pinned applications, and a search-first application drawer. No third-party libraries, ads, analytics, root, or paid widgets. Internet access is used only for opt-in weather. It changes only the default launcher and installs its own package. V1 utilities are untouched.
 
+
+## 2.3.5 — Resonance: Motion
+- Focus Spotify once when the selected car-audio device connects (same device used for Homeward). Enable/disable in Settings → Utility actions. It defers until home is ready, respects hidden widget pages, and does not force the page back after a manual swipe. A new observed connection triggers it again; it doesn't start playback or launch Spotify. Uses the existing audio-device APIs, no new permission.
+- Frequency response has faster attack and release with an independent short transient envelope; sustained sound fades toward a subtler ambient level. The smoothing slider now spans 35–200% (lower = quicker). Existing saved settings are retained; default is 85%.
+- Background illumination is capped and moved toward the edges rather than washing over the clock. Bass drives displacement and transient movement, mid bands drive waves, treble adds shimmer; motion is independent of glow strength. The search orbit has more variable radial geometry without needing its halo, and widget outlines are dimmer. Existing FFT, motion/battery and foreground gates remain. No changes to audio data collection.
+- Plate-Boy's circular progress remains device battery level; its orbiting point is decorative motion. It is not Muse usage or quota.
+- Existing signing, package, widgets and updater preserved. APK output: `build/Headache-Launcher-v2.3.5.apk`. Native compilation and Pixel visual/car acceptance remain outstanding.
 
 ## 2.3.4 — Ephemera
 - Android image/video share sheet → Ephemera · Send & Forget. Share or copy a temporary private copy, explicitly mark an accessible MediaStore original for retention cleanup, or send to the configured SSH workstation. Generic sharing does not confirm delivery; only explicit user choice marks the original, then waits for the configured retention. Unresolvable or inaccessible original URIs are left untouched. Clipboard is image-only.

@@ -3,6 +3,7 @@ package com.custodian.field;
 import android.content.Intent;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.AudioDeviceCallback;
 import android.net.Uri;
 import android.provider.Settings;
 import android.text.InputFilter;
@@ -16,7 +17,16 @@ final class UtilityActions {
     private final FieldActivity a;
     private final ContextActionPolicy policy=new ContextActionPolicy();
     private View suggestion;
+    private final CarFocusPolicy carFocus=new CarFocusPolicy();
+    private AudioManager observedAudio;
+    private final AudioDeviceCallback audioCallback=new AudioDeviceCallback(){
+        @Override public void onAudioDevicesAdded(AudioDeviceInfo[] devices){update();}
+        @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] devices){update();}
+    };
     UtilityActions(FieldActivity owner){a=owner;}
+    void start(){try{observedAudio=(AudioManager)a.getSystemService(android.content.Context.AUDIO_SERVICE);if(observedAudio!=null)observedAudio.registerAudioDeviceCallback(audioCallback,a.handler);}catch(RuntimeException ignored){}}
+    void stop(){if(observedAudio!=null)try{observedAudio.unregisterAudioDeviceCallback(audioCallback);}catch(RuntimeException ignored){}observedAudio=null;}
+    boolean spotifyFocus(){return a.prefs.getBoolean("carSpotifyFocus",true);}
     String destination(){return a.prefs.getString("homewardDestination","");}
     String car(){return a.prefs.getString("homewardCar","");}
     boolean enabled(){return a.prefs.getBoolean("homewardEnabled",false);}
@@ -56,9 +66,12 @@ final class UtilityActions {
     }
     void detach(){suggestion=null;}
     void update(){
-        if(!a.foreground||a.drawer||suggestion==null)return;
         String selected=car();
         boolean present=!selected.isEmpty()&&java.util.Arrays.asList(connected()).contains(selected);
+        carFocus.observe(selected,present,spotifyFocus());
+        boolean ready=a.foreground&&!a.drawer&&a.deck!=null&&suggestion!=null&&!a.hasLauncherDialog()&&a.hasWindowFocus();
+        if(carFocus.consume(ready,a.deck!=null&&(a.deck.mask&(1<<WidgetPages.MEDIA))!=0))a.deck.focusPage(WidgetPages.MEDIA);
+        if(!a.foreground||a.drawer||suggestion==null)return;
         boolean show=policy.update(destination(),selected,present,enabled());
         View row=suggestion;
         if(show&&row.getVisibility()!=View.VISIBLE){row.setVisibility(View.VISIBLE);a.animateIn(row,5,220);}

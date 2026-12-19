@@ -33,7 +33,7 @@ final class Kinetic implements SensorEventListener {
     void suspend(){cancelAperture();cancelClock();playing=false;stopSensors();stopAudio();signal.reset();if(atmosphere!=null)atmosphere.invalidate();}
     void update(){
         if(a.drawer||!a.foreground||!a.hasWindowFocus()||a.hasLauncherDialog()){stopAudio();stopSensors();playing=false;return;}
-        glow=intensity("resonanceGlow");particles=intensity("resonanceParticles");spectrum=intensity("resonanceSpectrum");liveAudio=a.prefs.getBoolean("kineticAudio",false);response=Math.max(65,Math.min(200,a.prefs.getInt("resonanceSmoothing",115)))/100f;
+        glow=intensity("resonanceGlow");particles=intensity("resonanceParticles");spectrum=intensity("resonanceSpectrum");liveAudio=a.prefs.getBoolean("kineticAudio",false);response=Math.max(35,Math.min(200,a.prefs.getInt("resonanceSmoothing",85)))/100f;
         PowerManager pm=(PowerManager)a.getSystemService(Context.POWER_SERVICE);saving=pm!=null&&pm.isPowerSaveMode();quietState=quiet();
         MediaController c=a.reactive.spotify();PlaybackState s=c==null?null:c.getPlaybackState();playing=s!=null&&s.getState()==PlaybackState.STATE_PLAYING;
         boolean portrait=a.homeCompanion!=null&&a.homeCompanion.isShown()||a.deck!=null&&a.deck.page==WidgetPages.COMPANION&&a.deck.isShown();boolean needTilt=motion()&&enabled("kineticCompanion")&&portrait&&tilt!=null; if(needTilt&&!listening)listening=sensors.registerListener(this,tilt,SensorManager.SENSOR_DELAY_UI);else if(!needTilt)stopSensors();
@@ -70,10 +70,13 @@ final class Kinetic implements SensorEventListener {
         signal.advance(now,playing,liveAudio,response);
     }
     float pulse(){frame();return signal.light();}
-    float glowPulse(){return ResonanceSignal.scaled(pulse(),glow);}
-    float bassPulse(){frame();return ResonanceSignal.scaled(signal.bass(),glow);}
-    float midPulse(){frame();return ResonanceSignal.scaled(signal.mid(),glow);}
-    float particlePulse(){frame();return ResonanceSignal.scaled(.25f*signal.bass()+.30f*signal.mid()+.45f*signal.treble(),particles);}
+    float glowPulse(){frame();return ResonanceSignal.scaled(.24f*signal.light()+.76f*signal.impact(),glow);}
+    float bassPulse(){frame();return ResonanceSignal.scaled(.38f*signal.bass()+.62f*signal.impact(),glow);}
+    float midPulse(){frame();return ResonanceSignal.scaled(.4f*signal.mid(),glow);}
+    float motionBass(){frame();return ResonanceSignal.scaled(.35f*signal.bass()+.65f*signal.impact(),particles);}
+    float motionMid(){frame();return ResonanceSignal.scaled(signal.mid(),particles);}
+    float motionTreble(){frame();return ResonanceSignal.scaled(signal.treble(),particles);}
+    float particlePulse(){frame();return ResonanceSignal.scaled(.28f*signal.bass()+.20f*signal.mid()+.20f*signal.treble()+.32f*signal.impact(),particles);}
     float spectrumBand(int i){frame();return ResonanceSignal.scaled(signal.band(i),spectrum);}
     boolean resonanceVisible(){frame();return signal.visible();}
     boolean resonanceAnimating(){return motion()&&enabled("kineticResonance")&&((playing&&!liveAudio)||resonanceVisible()||(playing&&signal.hasSignal(SystemClock.elapsedRealtime())));}
@@ -168,11 +171,26 @@ final class Kinetic implements SensorEventListener {
             float beat=glowPulse(),bass=bassPulse(),mid=midPulse(),particle=particlePulse();
             boolean ambient=enabled("kineticAtmosphere")&&(playing||a.charging||resonanceVisible());boolean dots=enabled("kineticParticles")&&(fade>0||ambient);
             if(ambient&&(a.charging||beat>0||bass>0||mid>0)){
-                if(gradient==null||gradientColor!=FieldActivity.AMBER){gradientColor=FieldActivity.AMBER;int[] colors={a.accentTint(255),a.accentTint(85),a.accentTint(0)};float[] stops={0,.42f,1};gradient=new RadialGradient(getWidth()*.5f,getHeight()*.78f,Math.max(1,getWidth()*1.08f),colors,stops,Shader.TileMode.CLAMP);upperGlow=new RadialGradient(getWidth()*.5f,getHeight()*.25f,Math.max(1,getWidth()*.85f),colors,stops,Shader.TileMode.CLAMP);}
-                p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);p.setAlpha((int)Math.min(210,(a.charging?18:0)+bass*115+beat*125));p.setShader(gradient);c.drawRect(0,0,getWidth(),getHeight(),p);
-                p.setAlpha((int)Math.min(125,mid*185));p.setShader(upperGlow);c.drawRect(0,0,getWidth(),getHeight(),p);p.setShader(null);
+                if(gradient==null||gradientColor!=FieldActivity.AMBER){gradientColor=FieldActivity.AMBER;int[] colors={a.accentTint(255),a.accentTint(85),a.accentTint(0)};float[] stops={0,.42f,1};gradient=new RadialGradient(getWidth()*.04f,getHeight()*.78f,Math.max(1,getWidth()*.68f),colors,stops,Shader.TileMode.CLAMP);upperGlow=new RadialGradient(getWidth()*.96f,getHeight()*.25f,Math.max(1,getWidth()*.58f),colors,stops,Shader.TileMode.CLAMP);}
+                p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);p.setAlpha((int)Math.min(78,(a.charging?12:0)+bass*24+beat*63));p.setShader(gradient);c.drawRect(0,0,getWidth(),getHeight(),p);
+                p.setAlpha((int)Math.min(38,mid*65));p.setShader(upperGlow);c.drawRect(0,0,getWidth(),getHeight(),p);p.setShader(null);
             }
-            if(dots){float wave=now/650f;for(int y=step;y<getHeight();y+=step)for(int x=step;x<getWidth();x+=step){float dx=x-touchX,dy=y-touchY;float f=fade>0?fade*(float)Math.exp(-(dx*dx+dy*dy)/falloff):0;float ripple=particle>0?(float)Math.sin(wave+y*.018+x*.008)*particle:0;int alpha=(int)Math.min(150,f*85+particle*160);if(alpha<1)continue;p.setColor(a.accentTint(alpha/4));c.drawCircle(x+dx*f*.23f+ripple*a.dp(4),y+dy*f*.23f+ripple*a.dp(7),Math.max(1,a.dp(2)*(1+f+particle)),p);p.setColor(a.accentTint(alpha));c.drawCircle(x+dx*f*.23f+ripple*a.dp(4),y+dy*f*.23f+ripple*a.dp(7),Math.max(1,a.dp(1)*(1+f+particle*.8f)),p);}}
+            if(dots){
+                float wave=(now%600_000L)/410f,mb=motionBass(),mm=motionMid(),mt=motionTreble();
+                float w=Math.max(1,getWidth()),h=Math.max(1,getHeight());
+                for(int y=step;y<getHeight();y+=step)for(int x=step;x<getWidth();x+=step){
+                    float dx=x-touchX,dy=y-touchY;float f=fade>0?fade*(float)Math.exp(-(dx*dx+dy*dy)/falloff):0;
+                    float edge=1-Math.min(1,Math.abs(x-w*.5f)/(w*.5f));float contrast=.38f+.62f*(1-edge);
+                    float phase=wave-y*.024f+x*.015f;
+                    float ripple=(float)Math.sin(phase)*mm,radial=mb*(float)Math.sin(phase*.65f);
+                    float sx=x+dx*f*.23f+ripple*a.dp(12)+radial*(x/w-.5f)*a.dp(26);
+                    float sy=y+dy*f*.23f+(float)Math.cos(phase)*mm*a.dp(16)-radial*a.dp(11);
+                    float shimmer=.5f+.5f*(float)Math.sin(phase*2.3f+x*.11f);
+                    int alpha=(int)Math.min(160,f*85+contrast*(particle*64+mb*60+mt*shimmer*95));if(alpha<1)continue;
+                    p.setColor(a.accentTint(alpha/5));c.drawCircle(sx,sy,Math.max(1,a.dp(2)*(1+f+mb)),p);
+                    p.setColor(a.accentTint(alpha));c.drawCircle(sx,sy,Math.max(1,a.dp(1)*(1+f+mt*shimmer)),p);
+                }
+            }
             int weather=a.weather==null?0:a.weather.effect();
             if(weather!=0){
                 p.setShader(null);p.setStyle(Paint.Style.FILL);

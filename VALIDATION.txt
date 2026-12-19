@@ -1,5 +1,5 @@
-Headache Launcher v2.3.4 — source validation
-Baseline: v2.3.3 Homeward continuity, main f4bf020cd7d43dd7e7c9a13b750f3130e9956a79.
-455,105 pure Java assertions passed, including 24 Ephemera tests of retention, folder rules, URI eligibility, transfer receipt, and command mapping.
-61 Java files syntax-parsed; manifest/style XML and shell scripts syntax checked. Mocked workstation git/ADB flow exercised: successful test/install dispatch and refusal of non-Pixel target passed.
-Android SDK, ADB and original signing key unavailable. Native build, permission and media-provider behavior, Termux callback/SSH transfer, visual pass and actual workstation updater installation remain unverified; no APK built or installed.
+Headache Launcher v2.3.5 — source validation
+Baseline: v2.3.4 Ephemera, main 1d028581b62b4d6c52111dfc272563a29deb1ac3.
+455,139 pure Java assertions passed, including 30 new car-focus checks and 4 new transient response checks (onset, sustained decay, quiet and retrigger).
+63 Java files syntax-parsed without errors; XML and shell syntax checked.
+Android SDK, ADB and signing key unavailable; APK compile, actual Bluetooth callback/connection, and visual/audio acceptance remain outstanding. No APK built or installed.

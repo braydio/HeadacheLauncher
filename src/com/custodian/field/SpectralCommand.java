@@ -18,9 +18,9 @@ final class SpectralCommand extends Glyph {
         if(r>0){
             Kinetic k=a.kinetic;
             boolean animate=k.motion()&&k.enabled("kineticResonance");
-            float bass=animate?k.bassPulse():0,mid=animate?k.midPulse():0,light=animate?k.glowPulse():0;
-            if(light+bass+mid>.002f&&halo!=null){
-                ring.setShader(halo);ring.setStyle(Paint.Style.FILL);ring.setAlpha(Math.min(255,(int)(125+220*light)));
+            float bass=animate?k.motionBass():0,mid=animate?k.midPulse():0,light=animate?k.glowPulse():0;
+            if(light>.002f&&halo!=null){
+                ring.setShader(halo);ring.setStyle(Paint.Style.FILL);ring.setAlpha(Math.min(185,(int)(185*light)));
                 c.drawCircle(cx,cy,r*1.4f,ring);ring.setShader(null);
             }
             ring.setStyle(Paint.Style.STROKE);ring.setStrokeCap(Paint.Cap.ROUND);ring.setStrokeWidth(Math.max(1,a.dp(1)));
@@ -28,13 +28,13 @@ final class SpectralCommand extends Glyph {
             c.drawCircle(cx,cy,r*.84f,ring);
             for(int i=0;i<24;i++){
                 float amp=animate?k.spectrumBand(i):0;
-                float radius=r*(.89f+.10f*amp+.035f*bass);
+                float radius=r*(.82f+.18f*amp+.12f*bass);
                 arc.set(cx-radius,cy-radius,cx+radius,cy+radius);
                 ring.setColor(a.accentTint((int)(28+Math.min(1,amp)*183)));
                 ring.setStrokeWidth(Math.max(1,a.dp(1))*(.8f+amp*.65f));
                 c.drawArc(arc,i*15f-90,8f+amp*5,false,ring);
             }
-            if(animate&&k.resonanceAnimating()&&(k.glow>0||k.spectrum>0))postInvalidateOnAnimation();
+            if(animate&&k.resonanceAnimating()&&(k.glow>0||k.spectrum>0||k.particles>0))postInvalidateOnAnimation();
         }
         super.onDraw(c);
     }

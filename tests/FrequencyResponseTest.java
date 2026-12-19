@@ -16,6 +16,12 @@ public final class FrequencyResponseTest {
         r.reset();feed(r,tone(1024,48000000,1000,80),48000000,0,1200);float strong=r.mid();feed(r,tone(1024,48000000,1000,20),48000000,1216,1600);check(r.mid()<strong,"amplitude still modulates band level");
         FrequencyResponse slow=new FrequencyResponse(),fast=new FrequencyResponse();byte[] input=tone(1024,48000000,120,80);slow.capture(input,48000000,0);fast.capture(input,48000000,0);slow.advance(0,true,true,2);fast.advance(0,true,true,.65f);check(fast.band(maxBand(fast))>slow.band(maxBand(slow)),"smoothing affects attack");
         for(int i=0;i<1000;i++){float a=i/1000f;float up=FrequencyResponse.ease(a,1,16,90,390),down=FrequencyResponse.ease(a,0,16,90,390);check(up>=a&&up<=1&&down<=a&&down>=0,"envelope bounds");check(up-a<=.164f&&a-down<=.041f,"bounded frame step");}
+        FrequencyResponse beat=new FrequencyResponse();byte[] bassTone=tone(1024,48000000,120,90);
+        float transientPeak=0;for(int t=0;t<=2000;t+=16){if(t%48==0)beat.capture(bassTone,48000000,t);beat.advance(t,true,true,.85f);if(t<700)transientPeak=Math.max(transientPeak,beat.impact());}
+        check(transientPeak>.25f,"audible onset creates motion");check(beat.impact()<transientPeak*.20f,"steady tone loses onset glow");
+        for(int t=2016;t<=3000;t+=16){if(t%48==0)beat.capture(zero,48000000,t);beat.advance(t,true,true,.65f);}
+        check(beat.impact()<.05f,"quiet returns to rest");
+        float retrigger=0;for(int t=3008;t<=3500;t+=16){if(t%48==0)beat.capture(bassTone,48000000,t);beat.advance(t,true,true,.65f);retrigger=Math.max(retrigger,beat.impact());}check(retrigger>.10f,"new hit retriggers motion");
         System.out.println(count+" frequency isolation, gain and fade assertions passed");
     }
 }

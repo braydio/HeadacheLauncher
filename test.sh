@@ -40,3 +40,5 @@ java -cp "$TMP" com.custodian.field.WeatherLogicTest
 javac -d "$TMP" src/com/custodian/field/EphemeraLogic.java src/com/custodian/field/ReactiveLogic.java tests/EphemeraLogicTest.java
 java -cp "$TMP" com.custodian.field.EphemeraLogicTest
 bash -n setup-workstation-update.sh
+javac -d "$TMP" src/com/custodian/field/CarFocusPolicy.java tests/CarFocusPolicyTest.java
+java -cp "$TMP" com.custodian.field.CarFocusPolicyTest

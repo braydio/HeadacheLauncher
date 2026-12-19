@@ -39,10 +39,10 @@ if [[ ! -f "$KEY" ]]; then
   keytool -genkeypair -keystore "$KEY" -storetype PKCS12 -storepass:file "$PASS" -alias custodian -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=CUSTODIAN Local Launcher'
 fi
 [[ -f "$PASS" ]] || { echo 'Missing local signing password; restore it from backup.'; exit 1; }
-"$BT/apksigner" sign --ks "$KEY" --ks-key-alias custodian --ks-pass "file:$PASS" --out build/Headache-Launcher-v2.3.4.apk build/aligned.apk
-"$BT/apksigner" verify --verbose build/Headache-Launcher-v2.3.4.apk
-sha256sum build/Headache-Launcher-v2.3.4.apk > build/SHA256SUMS
-printf '\nAPK ready: %s/build/Headache-Launcher-v2.3.4.apk\n' "$PWD"
+"$BT/apksigner" sign --ks "$KEY" --ks-key-alias custodian --ks-pass "file:$PASS" --out build/Headache-Launcher-v2.3.5.apk build/aligned.apk
+"$BT/apksigner" verify --verbose build/Headache-Launcher-v2.3.5.apk
+sha256sum build/Headache-Launcher-v2.3.5.apk > build/SHA256SUMS
+printf '\nAPK ready: %s/build/Headache-Launcher-v2.3.5.apk\n' "$PWD"
 [[ "$MODE" != --build-only ]] || exit 0
 ADB=$(command -v adb || true); ADB=${ADB:-$SDK/platform-tools/adb}; [[ -x "$ADB" ]] || { echo 'Install android-tools and reconnect your phone.'; exit 1; }
 "$ADB" get-state | grep -qx device || { echo 'Connect one unlocked phone, approve USB debugging, then rerun.'; exit 1; }
@@ -52,7 +52,7 @@ if [[ ! -f "$STATE" ]]; then
   OLD=$("$ADB" shell cmd package resolve-activity --brief --user "$USER_ID" -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -n1)
   printf '%s\n' "$OLD" > "$STATE"
 fi
-"$ADB" install -r --user "$USER_ID" build/Headache-Launcher-v2.3.4.apk
+"$ADB" install -r --user "$USER_ID" build/Headache-Launcher-v2.3.5.apk
 if "$ADB" shell cmd package set-home-activity --user "$USER_ID" com.custodian.field/.FieldActivity && "$ADB" shell cmd package resolve-activity --brief --user "$USER_ID" -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -n1 | grep -q '^com\.custodian\.field/'; then
   "$ADB" shell input keyevent KEYCODE_HOME
 else

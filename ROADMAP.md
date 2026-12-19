@@ -38,7 +38,7 @@ The version ranges below are directional, not deadlines or mandatory feature che
 
 Every release records scope, observed validation, limitations and unresolved issues. Source validation is not equivalent to native compilation or device acceptance. Do not claim a milestone is complete merely because the version number changed. For public readiness, maintain a baseline of representative search, navigation, screen capture, media, setup and upgrade workflows; compare measured performance and tester feedback over time.
 
-## Current state: 2.3.4 Ephemera / Cohesion candidate
+## Current state: 2.3.5 Resonance: Motion / Cohesion candidate
 
 2.2.2 Harmonics source is the baseline. This iteration explores a refined spectral command control and first Utility Actions / Homeward implementation without adding location tracking, new accessibility services or commercial gates. The source release advances the roadmap; its on-device visual, compatibility and daily-use acceptance remains open.
 
@@ -49,3 +49,5 @@ Atmosphere adds another daily-driver test: glanceable weather without creating a
 Homeward continuity addresses a daily-driver interruption: returning to the launcher during active navigation must leave the car-context action available. Verify repeated launch/resume, route-ended restart, and stereo disconnect/reconnect without exposing unrelated notifications or requiring an additional permission.
 
 Ephemera explores eliminating recurring disposable-media cleanup and workstation update friction. Measure reduction in gallery clutter and update steps while preserving user control, recoverable trash, opted-in permissions and verified delivery. Evaluate the dialog theme across all accents and Android font sizes. Public readiness includes scoped media permission policy and a production update/distribution mechanism independent of a personal workstation.
+
+Resonance: Motion separates kinetic displacement from ambient illumination and tests once-per-car-connection context selection. Evaluate literal beat readability, contrast at high motion/low glow, smooth silence, and manual widget autonomy. Future explorations: contextual Aperture groups, a transient recent-action/transfer shelf, and an optional companion ring based on explicit measurable app usage rather than inferred quota.

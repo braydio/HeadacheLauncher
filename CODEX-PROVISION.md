@@ -1,4 +1,4 @@
-# HeadacheLauncher v2.3.4 — local Pixel provisioning and acceptance
+# HeadacheLauncher v2.3.5 — local Pixel provisioning and acceptance
 
 ## Objective
 Build and upgrade the existing launcher on the Android device over authorized ADB, then configure the interactive widgets, Muse and SSH to `user@host`. Preserve existing launcher preferences, widgets, signing key and other apps. Use the existing workstation account. Do not push this personal configuration or avatar to the public repository. No factory reset, root, bootloader unlocking, uninstall/reinstall, new SSH exposure or bypass of Android security prompts is necessary.
@@ -148,3 +148,9 @@ Verify the Android label is Headache Launcher and the package is still com.custo
 - Termux must have storage access (termux-setup-storage), allow-external-apps=true and a working noninteractive SSH key/known host. Share a disposable fixture screenshot/video to Ephemera; test copy and share, verify private staged copy opens, queue and expiry; for send, compare SHA on workstation, then assert queue only after callback success. Failed transfer must not queue original. Google Photos and other provider URIs may not expose a MediaStore original: preserve those originals, show result.
 - With user-approved photo/video permission, enable screenshot/recording retention; test expired vs fresh screenshot, normal Camera photo, favorite, Keep, modified file, unknown URI, and one batch Android trash confirmation. Use disposable fixture media, not existing personal photos. Only enable automatic trash with the owner's explicit choice and Media management access; verify expiry threshold and undo via Android trash.
 - Capture from Aperture Scratch Camera; check original stays outside gallery, can be copied/shared/explicitly saved. Test camera cancellation and activity recreation. Check selected rows, sliders, switches, text inputs and list dialogs in each accent; Android-owned system permission and trash dialogs are not themed.
+
+
+## V2.3.5 Resonance: Motion acceptance
+- Connect selected Homeward stereo with launcher visible and while another app is foreground. Return home; Spotify is selected once, provided its page is enabled. Swipe to another widget and verify no forced return while connected. Disconnect/reconnect and verify one new focus. Other headphones, a hidden Spotify page and disabled focus should not cause switching. No music auto-start.
+- Compare music with glow 0/20/60, motion 100, spectrum 80, smoothing 35/65/100/200. Verify readable clock and cards, visible bass displacement/mid wave/treble shimmer, no continuous high wash, no hard flashes. With live audio enabled, silence must settle; check low-power and reduce-motion behavior.
+- Check persistent companion battery arc stays correct and the audio pulse doesn't change the battery fraction. Verify via actual Pixel screenshots and user playback; pure signal tests are not a substitute for visual review.

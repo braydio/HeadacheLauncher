@@ -8,7 +8,7 @@ final class FrequencyResponse {
     private final int[] start=new int[BANDS],end=new int[BANDS];
     private int mappedLength,mappedRate;
     private long received=-1, rendered=-1;
-    private float peak=.08f,bass,mid,treble,light;
+    private float peak=.08f,bass,mid,treble,light,baseline,impact;
     private boolean valid;
     static float clamp(float x){return Float.isFinite(x)?Math.max(0,Math.min(1,x)):0;}
     static double edge(int i){return LOW*Math.pow(HIGH/LOW,i/(double)BANDS);}
@@ -42,37 +42,44 @@ final class FrequencyResponse {
     synchronized boolean hasSignal(long now){if(!fresh(now))return false;for(float v:target)if(v>.001f)return true;return false;}
     synchronized boolean fresh(long now){return valid&&now>=received&&now-received<=1000;}
     synchronized void loseInput(){valid=false;received=-1;peak=.08f;java.util.Arrays.fill(target,0);}
-    synchronized void reset(){loseInput();java.util.Arrays.fill(display,0);rendered=-1;bass=mid=treble=light=0;}
+    synchronized void reset(){loseInput();java.util.Arrays.fill(display,0);rendered=-1;bass=mid=treble=light=baseline=impact=0;}
     /** Called once per render frame. Captures can stop without snapping any visual value. */
     synchronized void advance(long now,boolean active,boolean liveRequested,float responsiveness){
         if(rendered>=0&&now<=rendered)return;
         float dt=rendered<0?16:Math.min(1000,now-rendered);rendered=now;
-        float smooth= Math.max(.65f,Math.min(2f,responsiveness));
+        float smooth= Math.max(.35f,Math.min(2f,responsiveness));
         double age=received<0?Double.POSITIVE_INFINITY:Math.max(0,now-received);
         float weight=active&&valid?(float)Math.exp(-Math.max(0,age-150)/300):0;
         float b=0,m=0,t=0,mp=0,tp=0;int mn=0,tn=0;
         for(int i=0;i<BANDS;i++){
             float value=0;
             if(active){if(liveRequested)value=target[i]*weight;else value=idleBand(i,now);}
-            display[i]=clamp(ease(display[i],value,dt,90*smooth,390*smooth));
+            display[i]=clamp(ease(display[i],value,dt,60*smooth,230*smooth));
             if(display[i]<.0005f)display[i]=0;
             double hz=Math.sqrt(edge(i)*edge(i+1));float v=display[i];
             if(hz<250){b=Math.max(b,v);}else if(hz<2500){m+=v*v;mp=Math.max(mp,v);mn++;}else{t+=v*v;tp=Math.max(tp,v);tn++;}
         }
         float bassTarget=b,midTarget=mn==0?0:.55f*mp+.45f*(float)Math.sqrt(m/mn),trebleTarget=tn==0?0:.55f*tp+.45f*(float)Math.sqrt(t/tn);
-        bass=ease(bass,bassTarget,dt,105*smooth,430*smooth);
-        mid=ease(mid,midTarget,dt,135*smooth,440*smooth);
-        treble=ease(treble,trebleTarget,dt,85*smooth,320*smooth);
-        light=ease(light,clamp(.58f*bass+.30f*mid+.12f*treble),dt,175*smooth,650*smooth);
+        bass=ease(bass,bassTarget,dt,65*smooth,210*smooth);
+        mid=ease(mid,midTarget,dt,75*smooth,235*smooth);
+        treble=ease(treble,trebleTarget,dt,50*smooth,155*smooth);
+        light=ease(light,clamp(.58f*bass+.30f*mid+.12f*treble),dt,100*smooth,280*smooth);
+        // Fast positive transients against a slower local baseline; sustained tones are not permanent flashes.
+        float energy=clamp(.68f*bass+.22f*mid+.10f*treble);
+        float hit=active?clamp((energy-baseline)*3.5f):0;
+        baseline=ease(baseline,energy,dt,510,640);
+        impact=clamp(ease(impact,hit,dt,36*smooth,155*smooth));
+        if(impact<.0005f)impact=0;
         if(!active&&maxDisplay()<.001f&&light<.001f){bass=mid=treble=light=0;}
     }
     // No simulated beats in live mode; an explicit non-audio mode uses a slow breathing texture.
     static float idleBand(int i,long now){return .07f+.055f*(float)(1+Math.sin(now/1800.0-i*.19));}
     private float maxDisplay(){float m=0;for(float v:display)m=Math.max(m,v);return m;}
-    synchronized boolean visible(){return light>.001f||maxDisplay()>.001f||bass>.001f||mid>.001f||treble>.001f;}
+    synchronized boolean visible(){return light>.001f||maxDisplay()>.001f||bass>.001f||mid>.001f||treble>.001f||impact>.001f;}
     synchronized float band(int i){return display[Math.max(0,Math.min(BANDS-1,i))];}
     synchronized float bass(){return bass;}
     synchronized float mid(){return mid;}
     synchronized float treble(){return treble;}
     synchronized float light(){return light;}
+    synchronized float impact(){return impact;}
 }
