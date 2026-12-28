@@ -5,13 +5,33 @@ import android.app.PendingIntent;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
-/** Existing media permission bridge; on explicit Homeward taps, inspect only navigation metadata.
- * No message text, route details, notification history or copies are retained or transmitted. */
+/** Media permission bridge and live message-notification metadata. No message text or history is retained. */
 public final class MediaAccess extends NotificationListenerService {
     private static volatile MediaAccess connected;
     @Override public void onListenerConnected(){super.onListenerConnected();connected=this;}
     @Override public void onListenerDisconnected(){if(connected==this)connected=null;super.onListenerDisconnected();}
     @Override public void onDestroy(){if(connected==this)connected=null;super.onDestroy();}
+    private static volatile long lastMessageElapsed=-1;
+    static long lastMessageElapsed(){return lastMessageElapsed;}
+    static boolean messageNotification(StatusBarNotification item){
+        if(item==null||item.isOngoing())return false;
+        Notification n=item.getNotification();
+        return n!=null&&Notification.CATEGORY_MESSAGE.equals(n.category)
+            &&(n.flags&Notification.FLAG_GROUP_SUMMARY)==0;
+    }
+    @Override public void onNotificationPosted(StatusBarNotification item){
+        if(messageNotification(item))lastMessageElapsed=android.os.SystemClock.elapsedRealtime();
+    }
+    static int activeMessageCount(){
+        MediaAccess service=connected;if(service==null)return -1;
+        try{
+            StatusBarNotification[] active=service.getActiveNotifications();
+            if(active==null)return -1;
+            int count=0;
+            for(StatusBarNotification item:active)if(messageNotification(item))count++;
+            return count;
+        }catch(RuntimeException ignored){return -1;}
+    }
     static boolean resumeMapsNavigation(){
         MediaAccess service=connected;if(service==null)return false;
         try{
