@@ -36,6 +36,7 @@ public class FieldActivity extends Activity {
     final ArrayList<AppEntry> apps=new ArrayList<>(), results=new ArrayList<>();
     final LinkedHashSet<String> favorites=new LinkedHashSet<>();
     android.content.SharedPreferences prefs;
+    TextView messagePulse;
     LinearLayout root, list; ShortcutShelf homeFavs; TextView clock, date, battery, status; EditText query;
     View batteryFill, clockGap, dateGap, powerGap; Glyph powerIcon; LinearLayout powerRow; ChargePulse chargePulse; FrameLayout batteryTrack;
     ScrollView appScroll; View browseTail; AlphabetRail rail; TextView letterBubble; Glyph clearIcon; FrameLayout browseArea;
@@ -103,7 +104,7 @@ public class FieldActivity extends Activity {
     void line(LinearLayout l){View v=new View(this);v.setBackgroundColor(LINE);l.addView(v,new LinearLayout.LayoutParams(-1,dp(1)));}
     void fill(LinearLayout l,View v){l.addView(v,new LinearLayout.LayoutParams(-1,-2));}
     TextView action(String s,Runnable r){TextView t=text(s,14,AMBER,false);t.setTypeface(Typeface.create("sans-serif-medium",0));t.setGravity(Gravity.CENTER_VERTICAL);t.setPadding(dp(14),dp(12),dp(14),dp(12));t.setMinHeight(dp(48));t.setBackground(actionSurface());t.setOnClickListener(v->r.run());t.setFocusable(true);ripple(t);return t;}
-    void base(){weather.detach();utilities.detach();kinetic.detach();homeCompanion=null;reactive.hideEdge();pendingCommand="";cancelPending();endScrub();if(batteryMotion!=null)batteryMotion.cancel();shownBattery=-1;deck=null;homeScroll=null;browseGeneration++;appScroll=null;browseTail=null;rail=null;letterBubble=null;clearIcon=null;browseArea=null;imeVisible=false;root=vertical();root.setBackgroundColor(BG);root.setPadding(dp(22),dp(8),dp(22),dp(10));root.setFocusableInTouchMode(true);surface=new FrameLayout(this);surface.addView(root,new FrameLayout.LayoutParams(-1,-1));setContentView(surface);reactive.attach(surface);if(!drawer)kinetic.attach();root.requestFocus();clock=date=battery=status=null;clockGap=dateGap=powerGap=null;powerIcon=null;powerRow=null;batteryFill=null;chargePulse=null;batteryTrack=null;query=null;list=null;homeFavs=null;}
+    void base(){messagePulse=null;weather.detach();utilities.detach();kinetic.detach();homeCompanion=null;reactive.hideEdge();pendingCommand="";cancelPending();endScrub();if(batteryMotion!=null)batteryMotion.cancel();shownBattery=-1;deck=null;homeScroll=null;browseGeneration++;appScroll=null;browseTail=null;rail=null;letterBubble=null;clearIcon=null;browseArea=null;imeVisible=false;root=vertical();root.setBackgroundColor(BG);root.setPadding(dp(22),dp(8),dp(22),dp(10));root.setFocusableInTouchMode(true);surface=new FrameLayout(this);surface.addView(root,new FrameLayout.LayoutParams(-1,-1));setContentView(surface);reactive.attach(surface);if(!drawer)kinetic.attach();root.requestFocus();clock=date=battery=status=null;clockGap=dateGap=powerGap=null;powerIcon=null;powerRow=null;batteryFill=null;chargePulse=null;batteryTrack=null;query=null;list=null;homeFavs=null;}
     Glyph icon(String kind,int color,int size,String description,Runnable action){Glyph g=new Glyph(this,kind,color,size);if(action!=null)g.button(description,action);return g;}
     void iconIn(LinearLayout h,Glyph g,int w,int height){h.addView(g,new LinearLayout.LayoutParams(dp(w),dp(height)));}
     void animateIn(View v,float offset,int duration){if(!reactive.motion())return;v.setAlpha(0);v.setTranslationY(dp(offset));v.animate().alpha(1).translationY(0).setDuration(duration).setInterpolator(new android.view.animation.PathInterpolator(.2f,.8f,.2f,1f)).start();}
@@ -113,7 +114,7 @@ public class FieldActivity extends Activity {
     void showHome(boolean allowKeyboard){hideKeyboard();drawer=false;base();header();
         homeScroll=new ScrollView(this);homeScroll.setFillViewport(true);homeScroll.setVerticalScrollBarEnabled(false);LinearLayout main=vertical();homeScroll.addView(main,new ScrollView.LayoutParams(-1,-2));root.addView(homeScroll,new LinearLayout.LayoutParams(-1,0,1));
         space(main,12);flex(main);
-        LinearLayout center=vertical();LinearLayout clockLine=horizontal();clockLine.setGravity(Gravity.CENTER_VERTICAL);clock=text("00:00",76,INK,false);clock.setSingleLine();clock.setLetterSpacing(-.045f);clock.setTypeface(Typeface.create("sans-serif-light",0));clock.setOnClickListener(v->openDrawer());clockLine.addView(clock,new LinearLayout.LayoutParams(0,-2,1));fill(center,clockLine);clockGap=new View(this);center.addView(clockGap,new LinearLayout.LayoutParams(1,dp(8)));date=text("",15,MUTED,false);date.setLetterSpacing(.015f);date.setOnClickListener(v->openSystem(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)));date.setContentDescription("Date, open calendar");fill(center,date);weather.attach(center);dateGap=new View(this);center.addView(dateGap,new LinearLayout.LayoutParams(1,dp(12)));
+        LinearLayout center=vertical();LinearLayout clockLine=horizontal();clockLine.setGravity(Gravity.CENTER_VERTICAL);clock=text("00:00",76,INK,false);clock.setSingleLine();clock.setLetterSpacing(-.045f);clock.setTypeface(Typeface.create("sans-serif-light",0));clock.setOnClickListener(v->openDrawer());clock.setOnLongClickListener(v->{showMessageSummary();return true;});clockLine.addView(clock,new LinearLayout.LayoutParams(0,-2,1));fill(center,clockLine);clockGap=new View(this);center.addView(clockGap,new LinearLayout.LayoutParams(1,dp(8)));date=text("",15,MUTED,false);date.setLetterSpacing(.015f);date.setOnClickListener(v->openSystem(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)));date.setContentDescription("Date, open calendar");fill(center,date);messagePulse=text("",12,AMBER,false);messagePulse.setVisibility(View.GONE);messagePulse.setOnClickListener(v->showMessageSummary());fill(center,messagePulse);weather.attach(center);dateGap=new View(this);center.addView(dateGap,new LinearLayout.LayoutParams(1,dp(12)));
         LinearLayout powerColumn=vertical();powerColumn.setGravity(Gravity.CENTER_HORIZONTAL);LinearLayout.LayoutParams powerColumnParams=new LinearLayout.LayoutParams(-2,-2);powerColumnParams.leftMargin=dp(12);clockLine.addView(powerColumn,powerColumnParams);LinearLayout power=horizontal();power.setGravity(Gravity.CENTER);powerRow=power;powerIcon=icon("battery",AMBER,22,null,null);iconIn(power,powerIcon,25,24);battery=text("",13,INK,false);LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,-2);bp.leftMargin=dp(4);power.addView(battery,bp);powerColumn.addView(power,new LinearLayout.LayoutParams(-2,-2));powerGap=new View(this);powerColumn.addView(powerGap,new LinearLayout.LayoutParams(1,dp(6)));batteryTrack=new FrameLayout(this);batteryTrack.setBackground(shape(LINE,2,0));batteryFill=new View(this);batteryFill.setBackground(shape(AMBER,2,0));batteryTrack.addView(batteryFill,new FrameLayout.LayoutParams(0,-1));chargePulse=new ChargePulse(this);batteryTrack.addView(chargePulse,new FrameLayout.LayoutParams(-1,-1));powerColumn.addView(batteryTrack,new LinearLayout.LayoutParams(dp(56),dp(3)));if(kinetic.enabled("kineticHomeCompanion")&&reactive.avatar()!=null){LinearLayout info=horizontal();info.setGravity(Gravity.CENTER_VERTICAL);info.addView(center,new LinearLayout.LayoutParams(0,-2,1));homeCompanion=new LivingCompanion(this);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(dp(76),dp(76));cp.leftMargin=dp(12);info.addView(homeCompanion,cp);fill(main,info);}else fill(main,center);kinetic.bindClock(clock);kinetic.bindClock(date);applyHomeInfoSize();
         space(main,24);deck=new GlanceDeck(this);fill(main,deck);utilities.attach(main);space(main,16);flex(main);
         homeFavs=new ShortcutShelf(this);fill(root,homeFavs);updateFavorites();space(root,10);
@@ -137,7 +138,27 @@ public class FieldActivity extends Activity {
     ImageView appIcon(AppEntry a,int size){ImageView i=new ImageView(this);if(a.icon!=null){Drawable.ConstantState state=a.icon.getConstantState();i.setImageDrawable(state==null?a.icon:state.newDrawable(getResources()).mutate());}ColorMatrix m=new ColorMatrix();m.setSaturation(.45f);i.setColorFilter(new ColorMatrixColorFilter(m));i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);i.setLayoutParams(new LinearLayout.LayoutParams(dp(size),dp(size)));return i;}
     void openSystem(Intent intent){cancelPending();try{startActivity(intent);}catch(RuntimeException e){Toast.makeText(this,"No compatible app available",Toast.LENGTH_SHORT).show();}}
     void updateFavorites(){if(homeFavs!=null)homeFavs.refresh();}
+    void updateMessagePulse(){
+        if(messagePulse==null)return;
+        long last=MediaAccess.lastMessageElapsed();
+        boolean recent=last>=0&&android.os.SystemClock.elapsedRealtime()-last<7000;
+        int count=recent?MediaAccess.activeMessageCount():0;
+        boolean visible=foreground&&!drawer&&recent&&count>0;
+        messagePulse.setVisibility(visible?View.VISIBLE:View.GONE);
+        if(visible)messagePulse.setText("New message · tap to view");
+    }
+    void showMessageSummary(){
+        int count=MediaAccess.activeMessageCount();
+        AlertDialog.Builder builder=new AlertDialog.Builder(this)
+            .setTitle("Messages")
+            .setMessage(count<0?"Enable media and notification access to see active message notifications.":count==0?"No active message notifications.":count+" active message notification"+(count==1?"":"s"))
+            .setNegativeButton("Close",null);
+        if(count<0)builder.setPositiveButton("Enable access",(d,w)->openSystem(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+        else if(count>0)builder.setPositiveButton("Open messages",(d,w)->openSystem(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING)));
+        AlertDialog dialog=builder.create();trackDialog(dialog);dialog.show();
+    }
     void updateIndicators(){
+        updateMessagePulse();
         if(weather!=null)weather.update();if(kinetic!=null)kinetic.update();if(utilities!=null)utilities.update();if(homeCompanion!=null)homeCompanion.invalidate();
         if(clock!=null&&!kinetic.temporal){Date now=new Date();String time=new SimpleDateFormat(android.text.format.DateFormat.is24HourFormat(this)?"HH:mm":"h:mm",Locale.getDefault()).format(now);if(!time.contentEquals(clock.getText())){clock.setText(time);if(reactive.motion()){clock.setAlpha(.72f);clock.animate().alpha(1).setDuration(230).start();}}String today=new SimpleDateFormat("EEEE, MMM d",Locale.getDefault()).format(now);if(!today.contentEquals(date.getText()))date.setText(today);}
         if(deck!=null)deck.update();
