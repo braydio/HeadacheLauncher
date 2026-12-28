@@ -1,6 +1,12 @@
-# Headache Launcher 2.3.5 — Resonance: Motion
+# Headache Launcher 2.3.6 — Immersion
 A native Java Android HOME application. Graphite, restrained amber, large clock and date, a live battery strip, up to four pinned applications, and a search-first application drawer. No third-party libraries, ads, analytics, root, or paid widgets. Internet access is used only for opt-in weather. It changes only the default launcher and installs its own package. V1 utilities are untouched.
 
+
+## 2.3.6 — Immersion
+- Hide the system status bar by default; Appearance → Show system status bar restores it. Navigation remains visible; Android controls transient system-bar gestures.
+- New message-category notifications show a seven-second cue on home. Tap the cue or hold the clock to inspect the active message notification count. This is not an unread SMS count. Existing notification access is required; no message text or history is stored.
+- Clock holds coexist with horizontal timeline scrubbing. Existing package and signing path retained.
+- APK output: `build/Headache-Launcher-v2.3.6.apk`. Native build and device acceptance pending.
 
 ## 2.3.5 — Resonance: Motion
 - Focus Spotify once when the selected car-audio device connects (same device used for Homeward). Enable/disable in Settings → Utility actions. It defers until home is ready, respects hidden widget pages, and does not force the page back after a manual swipe. A new observed connection triggers it again; it doesn't start playback or launch Spotify. Uses the existing audio-device APIs, no new permission.
