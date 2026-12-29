@@ -141,7 +141,7 @@ final class Kinetic implements SensorEventListener {
                 if(dragging)select(dx);
                 return true;
             }
-            if(action==MotionEvent.ACTION_UP){if(dragging){select(dx);finish(true);}else{boolean tap=Math.hypot(dx,dy)<a.dp(18);finish(false);if(tap){if(w==a.clock&&e.getEventTime()-e.getDownTime()>=android.view.ViewConfiguration.getLongPressTimeout())w.performLongClick();else w.performClick();}}return true;}
+            if(action==MotionEvent.ACTION_UP){if(dragging){select(dx);finish(true);}else{boolean tap=Math.hypot(dx,dy)<a.dp(18);finish(false);if(tap)w.performClick();}return true;}
             return true;
         }
         void select(float dx){int i=KineticMath.timelineIndex(dx,a.dp(18),dx<0?leftStep:rightStep,items.size());if(i==last)return;last=i;target.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);if(i<0){a.clock.setText(originalTime);a.date.setText(originalDate);a.date.setTextColor(oldDateColor);}else{TimelineItem item=items.get(i);a.clock.setText(item.title);a.date.setText(item.detail.isEmpty()?"↵":item.detail+"  ↵");a.date.setTextColor(FieldActivity.AMBER);}}
