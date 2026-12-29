@@ -32,6 +32,37 @@ public final class MediaAccess extends NotificationListenerService {
             return count;
         }catch(RuntimeException ignored){return -1;}
     }
+    // Snapshot only: never persist message content or notification history.
+    static java.util.List<StatusBarNotification> recentConversations(){
+        MediaAccess service=connected;if(service==null)return null;
+        try{
+            StatusBarNotification[] active=service.getActiveNotifications();
+            if(active==null)return null;
+            java.util.ArrayList<StatusBarNotification> sorted=new java.util.ArrayList<>();
+            for(StatusBarNotification item:active)if(messageNotification(item))sorted.add(item);
+            sorted.sort((a,b)->Long.compare(b.getPostTime(),a.getPostTime()));
+            java.util.LinkedHashMap<String,StatusBarNotification> grouped=new java.util.LinkedHashMap<>();
+            for(StatusBarNotification item:sorted){
+                Notification n=item.getNotification();
+                String id=n.getShortcutId();
+                if(id==null||id.isEmpty()){
+                    CharSequence title=n.extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE);
+                    if(title==null)title=n.extras.getCharSequence(Notification.EXTRA_TITLE);
+                    id=title==null?item.getKey():title.toString();
+                }
+                grouped.putIfAbsent(item.getUser().getIdentifier()+":"+item.getPackageName()+":"+id,item);
+            }
+            return new java.util.ArrayList<>(grouped.values());
+        }catch(RuntimeException ignored){return null;}
+    }
+    static boolean dismissMessage(StatusBarNotification item){
+        MediaAccess service=connected;if(service==null||!messageNotification(item))return false;
+        try{service.cancelNotification(item.getKey());return true;}catch(RuntimeException ignored){return false;}
+    }
+    static boolean sendMessageAction(StatusBarNotification item,PendingIntent action){
+        if(!messageNotification(item)||action==null||!item.getPackageName().equals(action.getCreatorPackage()))return false;
+        try{action.send();return true;}catch(PendingIntent.CanceledException|RuntimeException ignored){return false;}
+    }
     static boolean resumeMapsNavigation(){
         MediaAccess service=connected;if(service==null)return false;
         try{
