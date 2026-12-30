@@ -1,3 +1,22 @@
+# Headache Launcher — Current product roadmap
+
+Owner-approved direction, 2026-12-29. The following release specifications govern current development; historical roadmap below is retained for context.
+
+| Release | Purpose | State |
+|---|---|---|
+| [2.3.6 Immersion](docs/releases/2.3.6-immersion.md) | Minimalism and communications | Candidate qualification |
+| [2.3.7 Instinct](docs/releases/2.3.7-instinct.md) | Adaptive intelligence | Planned |
+| [2.3.8 Identity](docs/releases/2.3.8-identity.md) | Portability and personalization | Planned |
+| [2.3.9 Horizon](docs/releases/2.3.9-horizon.md) | Independent landscape console | Planned |
+| [2.4.0 Nexus](docs/releases/2.4.0-nexus.md) | Workstation companion | Planned |
+
+See [design principles](docs/DESIGN_PRINCIPLES.md), [development workflow](docs/DEVELOPMENT_WORKFLOW.md), [changelog](CHANGELOG.md).
+P0 = release-critical; P1 = planned refinement; P2 = optional. Source implementation is not device acceptance. Record explicit deferrals and owner acceptance before merging.
+
+---
+
+## Historical roadmap (superseded where inconsistent)
+
 # Headache Launcher — outcome-based product roadmap
 
 **North star:** An expressive, responsive home screen that becomes more intuitive as you use it, without clutter, invasive tracking or loss of control.
