@@ -58,6 +58,10 @@ public class FieldActivity extends Activity {
     void applyStatusBarPreference(){
         boolean show=prefs.getBoolean("showSystemStatusBar",false);
         Window window=getWindow();
+        window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(BG));
+        window.getDecorView().setBackgroundColor(BG);
+        window.setStatusBarColor(BG);
+        if(Build.VERSION.SDK_INT>=29)window.setStatusBarContrastEnforced(false);
         if(Build.VERSION.SDK_INT>=30){
             WindowInsetsController controller=window.getInsetsController();
             if(controller!=null){
@@ -105,7 +109,7 @@ public class FieldActivity extends Activity {
     void line(LinearLayout l){View v=new View(this);v.setBackgroundColor(LINE);l.addView(v,new LinearLayout.LayoutParams(-1,dp(1)));}
     void fill(LinearLayout l,View v){l.addView(v,new LinearLayout.LayoutParams(-1,-2));}
     TextView action(String s,Runnable r){TextView t=text(s,14,AMBER,false);t.setTypeface(Typeface.create("sans-serif-medium",0));t.setGravity(Gravity.CENTER_VERTICAL);t.setPadding(dp(14),dp(12),dp(14),dp(12));t.setMinHeight(dp(48));t.setBackground(actionSurface());t.setOnClickListener(v->r.run());t.setFocusable(true);ripple(t);return t;}
-    void base(){messagePulse=null;communicationPanel=null;weather.detach();utilities.detach();kinetic.detach();homeCompanion=null;reactive.hideEdge();pendingCommand="";cancelPending();endScrub();if(batteryMotion!=null)batteryMotion.cancel();shownBattery=-1;deck=null;homeScroll=null;browseGeneration++;appScroll=null;browseTail=null;rail=null;letterBubble=null;clearIcon=null;browseArea=null;imeVisible=false;root=vertical();root.setBackgroundColor(BG);root.setPadding(dp(22),dp(8),dp(22),dp(10));root.setFocusableInTouchMode(true);surface=new FrameLayout(this);surface.addView(root,new FrameLayout.LayoutParams(-1,-1));setContentView(surface);reactive.attach(surface);if(!drawer)kinetic.attach();root.requestFocus();clock=date=battery=status=null;clockGap=dateGap=powerGap=null;powerIcon=null;powerRow=null;batteryFill=null;chargePulse=null;batteryTrack=null;query=null;list=null;homeFavs=null;}
+    void base(){messagePulse=null;communicationPanel=null;weather.detach();utilities.detach();kinetic.detach();homeCompanion=null;reactive.hideEdge();pendingCommand="";cancelPending();endScrub();if(batteryMotion!=null)batteryMotion.cancel();shownBattery=-1;deck=null;homeScroll=null;browseGeneration++;appScroll=null;browseTail=null;rail=null;letterBubble=null;clearIcon=null;browseArea=null;imeVisible=false;root=vertical();root.setBackgroundColor(BG);root.setPadding(dp(22),dp(8),dp(22),dp(10));root.setFocusableInTouchMode(true);surface=new FrameLayout(this);surface.setBackgroundColor(BG);surface.addView(root,new FrameLayout.LayoutParams(-1,-1));setContentView(surface);reactive.attach(surface);if(!drawer)kinetic.attach();root.requestFocus();clock=date=battery=status=null;clockGap=dateGap=powerGap=null;powerIcon=null;powerRow=null;batteryFill=null;chargePulse=null;batteryTrack=null;query=null;list=null;homeFavs=null;}
     Glyph icon(String kind,int color,int size,String description,Runnable action){Glyph g=new Glyph(this,kind,color,size);if(action!=null)g.button(description,action);return g;}
     void iconIn(LinearLayout h,Glyph g,int w,int height){h.addView(g,new LinearLayout.LayoutParams(dp(w),dp(height)));}
     void animateIn(View v,float offset,int duration){if(!reactive.motion())return;v.setAlpha(0);v.setTranslationY(dp(offset));v.animate().alpha(1).translationY(0).setDuration(duration).setInterpolator(new android.view.animation.PathInterpolator(.2f,.8f,.2f,1f)).start();}
@@ -148,53 +152,64 @@ public class FieldActivity extends Activity {
         messagePulse.setVisibility(visible?View.VISIBLE:View.GONE);
         if(visible)messagePulse.setText("New message · tap to view");
     }
+    ValueAnimator messageExpansion;
     void showMessageSummary(){
-        if(communicationPanel==null)return;
-        if(communicationPanel.getVisibility()==View.VISIBLE){communicationPanel.setVisibility(View.GONE);return;}
-        renderCommunications();
-        communicationPanel.setVisibility(View.VISIBLE);
-        if(reactive.motion()){communicationPanel.setAlpha(0f);communicationPanel.animate().alpha(1f).setDuration(220).start();}
-        if(clock!=null)clock.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+        LinearLayout panel=communicationPanel;if(panel==null)return;
+        boolean opening=panel.getVisibility()!=View.VISIBLE;
+        if(messageExpansion!=null)messageExpansion.cancel();
+        if(opening){renderCommunications();panel.setVisibility(View.VISIBLE);}
+        if(!reactive.motion()){panel.getLayoutParams().height=-2;panel.setAlpha(1);panel.setVisibility(opening?View.VISIBLE:View.GONE);panel.requestLayout();return;}
+        int width=((View)panel.getParent()).getWidth();
+        panel.measure(View.MeasureSpec.makeMeasureSpec(Math.max(1,width),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+        int full=panel.getMeasuredHeight(),start=opening?0:panel.getHeight();
+        panel.getLayoutParams().height=start;panel.setAlpha(opening?0:1);panel.requestLayout();
+        ValueAnimator anim=ValueAnimator.ofInt(start,opening?full:0);messageExpansion=anim;anim.setDuration(opening?260:190);anim.setInterpolator(new DecelerateInterpolator());
+        anim.addUpdateListener(v->{if(communicationPanel!=panel)return;panel.getLayoutParams().height=(Integer)v.getAnimatedValue();panel.setAlpha(full==0?1:Math.min(1f,(Integer)v.getAnimatedValue()/(float)full));panel.requestLayout();});
+        anim.addListener(new android.animation.AnimatorListenerAdapter(){boolean cancelled;public void onAnimationCancel(android.animation.Animator a){cancelled=true;}public void onAnimationEnd(android.animation.Animator a){if(cancelled||communicationPanel!=panel)return;panel.getLayoutParams().height=-2;panel.setAlpha(1);panel.setVisibility(opening?View.VISIBLE:View.GONE);panel.requestLayout();}});
+        anim.start();if(clock!=null)clock.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
     }
     void renderCommunications(){
         LinearLayout panel=communicationPanel;if(panel==null)return;
-        panel.removeAllViews();panel.setPadding(dp(12),dp(10),dp(12),dp(10));panel.setBackground(shape(0xff171a18,12,LINE));
-        fill(panel,text("COMMUNICATIONS",12,AMBER,true));
+        panel.removeAllViews();panel.setPadding(0,dp(12),0,dp(6));panel.setBackgroundColor(Color.TRANSPARENT);
+        LinearLayout header=horizontal();header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView heading=text("Messages",12,AMBER,true);heading.setLetterSpacing(.06f);header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
+        iconIn(header,icon("right",MUTED,18,"Open messaging app",()->openSystem(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING))),44,44);fill(panel,header);
         java.util.List<android.service.notification.StatusBarNotification> items=MediaAccess.recentConversations();
-        if(items==null){fill(panel,action("Enable notification access",()->openSystem(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))));}
-        else if(items.isEmpty()){fill(panel,text("No active conversations",13,MUTED,false));}
-        else for(int i=0;i<Math.min(3,items.size());i++){
-            android.service.notification.StatusBarNotification item=items.get(i);
-            android.app.Notification n=item.getNotification();
-            LinearLayout row=vertical();row.setPadding(0,dp(8),0,dp(8));
-            CharSequence title=n.extras.getCharSequence(android.app.Notification.EXTRA_CONVERSATION_TITLE);
-            if(title==null)title=n.extras.getCharSequence(android.app.Notification.EXTRA_TITLE);
-            TextView sender=text(title==null?"Message":title.toString(),15,INK,true);sender.setSingleLine();sender.setEllipsize(android.text.TextUtils.TruncateAt.END);fill(row,sender);
-            CharSequence preview=n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT);
-            TextView body=text(prefs.getBoolean("communicationPreviews",true)&&preview!=null?preview.toString():"Message notification",13,MUTED,false);body.setSingleLine();body.setEllipsize(android.text.TextUtils.TruncateAt.END);fill(row,body);
-            LinearLayout controls=vertical();controls.setVisibility(View.GONE);
-            if(android.os.Build.VERSION.SDK_INT>=28&&n.actions!=null)for(android.app.Notification.Action act:n.actions){
-                if(act.getSemanticAction()==android.app.Notification.Action.SEMANTIC_ACTION_MARK_AS_READ&&act.actionIntent!=null){
-                    fill(controls,action("Mark as read",()->{if(MediaAccess.sendMessageAction(item,act.actionIntent))panel.postDelayed(()->{if(communicationPanel==panel)renderCommunications();},350); }));break;
-                }
-            }
-            fill(controls,action("Dismiss notification",()->{if(MediaAccess.dismissMessage(item)){row.setVisibility(View.GONE);controls.setVisibility(View.GONE);panel.postDelayed(()->{if(communicationPanel==panel)renderCommunications();},350);}}));
-            row.setOnClickListener(v->{if(!MediaAccess.sendMessageAction(item,n.contentIntent))controls.setVisibility(View.VISIBLE);});
-            row.setOnLongClickListener(v->{controls.setVisibility(controls.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);return true;});
+        if(items==null){fill(panel,action("Enable notification access",()->openSystem(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))));return;}
+        if(items.isEmpty()){fill(panel,text("No recent notifications",13,MUTED,false));return;}
+        for(int i=0;i<Math.min(3,items.size());i++){
+            android.service.notification.StatusBarNotification item=items.get(i);android.app.Notification n=item.getNotification();
+            android.app.Notification.Action read=null;
+            if(Build.VERSION.SDK_INT>=28&&n.actions!=null)for(android.app.Notification.Action act:n.actions)if(act.getSemanticAction()==android.app.Notification.Action.SEMANTIC_ACTION_MARK_AS_READ&&act.actionIntent!=null){read=act;break;}
+            final android.app.Notification.Action mark=read;
+            View separator=new View(this);separator.setBackgroundColor(LINE);panel.addView(separator,new LinearLayout.LayoutParams(-1,dp(1)));
+            FrameLayout track=new FrameLayout(this);track.setClipChildren(true);
+            LinearLayout behind=horizontal();behind.setGravity(Gravity.CENTER_VERTICAL);track.addView(behind,new FrameLayout.LayoutParams(-1,-1));
+            Runnable refresh=()->panel.postDelayed(()->{if(communicationPanel==panel&&panel.getVisibility()==View.VISIBLE)renderCommunications();},350);
+            if(mark!=null)iconIn(behind,icon("read",0xff9bc6a5,22,"Mark as read",()->{if(MediaAccess.sendMessageAction(item,mark.actionIntent))refresh.run();}),56,56);
+            behind.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+            iconIn(behind,icon("clear",0xffd6a39a,22,"Dismiss notification",()->{if(MediaAccess.dismissMessage(item))refresh.run();}),56,56);
+            LinearLayout row=horizontal();row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(4),dp(10),dp(4),dp(10));row.setBackgroundColor(BG);row.setMinimumHeight(dp(64));
+            CharSequence title=n.extras.getCharSequence(android.app.Notification.EXTRA_CONVERSATION_TITLE);if(title==null)title=n.extras.getCharSequence(android.app.Notification.EXTRA_TITLE);
+            String name=title==null?"Message":title.toString();TextView initial=text(name.isEmpty()?"?":name.substring(0,name.offsetByCodePoints(0,1)).toUpperCase(Locale.ROOT),15,AMBER,true);initial.setGravity(Gravity.CENTER);initial.setBackground(shape(PANEL,18,LINE));row.addView(initial,new LinearLayout.LayoutParams(dp(36),dp(36)));
+            LinearLayout copy=vertical();LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-2,1);cp.leftMargin=dp(12);row.addView(copy,cp);
+            TextView sender=text(name,15,INK,true);sender.setSingleLine();sender.setEllipsize(android.text.TextUtils.TruncateAt.END);fill(copy,sender);
+            CharSequence preview=n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT);TextView body=text(prefs.getBoolean("communicationPreviews",true)&&preview!=null?preview.toString():"Message notification",13,MUTED,false);body.setSingleLine();body.setEllipsize(android.text.TextUtils.TruncateAt.END);fill(copy,body);
+            long minutes=Math.max(0,(System.currentTimeMillis()-item.getPostTime())/60000);TextView age=text(minutes<1?"now":minutes<60?minutes+"m":minutes<1440?minutes/60+"h":minutes/1440+"d",11,MUTED,false);row.addView(age);
+            track.addView(row,new FrameLayout.LayoutParams(-1,-2));fill(panel,track);
+            row.setOnClickListener(v->{if(row.getTranslationX()!=0){row.animate().translationX(0).setDuration(150).start();return;}MediaAccess.sendMessageAction(item,n.contentIntent);});
+            row.setOnLongClickListener(v->{behind.setBackgroundColor(0xff382523);row.setTranslationX(-dp(56));return true;});
             row.setOnTouchListener(new View.OnTouchListener(){
-                float x,y;boolean horizontal;
+                float x,y,initial;boolean horizontal;
                 public boolean onTouch(View v,MotionEvent e){
                     switch(e.getActionMasked()){
-                        case MotionEvent.ACTION_DOWN:x=e.getRawX();y=e.getRawY();horizontal=false;return false;
-                        case MotionEvent.ACTION_MOVE:if(Math.abs(e.getRawX()-x)>dp(24)&&Math.abs(e.getRawX()-x)>Math.abs(e.getRawY()-y)*1.5f){horizontal=true;v.cancelLongPress();v.getParent().requestDisallowInterceptTouchEvent(true);}return horizontal;
-                        case MotionEvent.ACTION_UP:if(horizontal){v.setPressed(false);v.getParent().requestDisallowInterceptTouchEvent(false);if(Math.abs(e.getRawX()-x)>dp(48)){controls.setVisibility(View.VISIBLE);v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);}return true;}return false;
-                        case MotionEvent.ACTION_CANCEL:v.getParent().requestDisallowInterceptTouchEvent(false);horizontal=false;return false;
+                    case MotionEvent.ACTION_DOWN:row.animate().cancel();x=e.getRawX();y=e.getRawY();initial=row.getTranslationX();horizontal=false;return false;
+                    case MotionEvent.ACTION_MOVE:float dx=e.getRawX()-x;if(!horizontal&&Math.abs(dx)>dp(12)&&Math.abs(dx)>Math.abs(e.getRawY()-y)*1.5f){horizontal=true;v.cancelLongPress();v.getParent().requestDisallowInterceptTouchEvent(true);}if(horizontal){float shift=Math.max(-dp(76),Math.min(mark==null?0:dp(76),initial+dx));row.setTranslationX(shift);behind.setBackgroundColor(shift>0?0xff203a2c:0xff382523);return true;}return false;
+                    case MotionEvent.ACTION_UP:case MotionEvent.ACTION_CANCEL:if(horizontal){v.setPressed(false);v.getParent().requestDisallowInterceptTouchEvent(false);float shift=row.getTranslationX();float target=e.getActionMasked()==MotionEvent.ACTION_CANCEL||Math.abs(shift)<dp(32)?0:Math.signum(shift)*dp(56);if(reactive.motion())row.animate().translationX(target).setDuration(150).start();else row.setTranslationX(target);if(target!=0)v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);return true;}return false;
                     }return false;
                 }
             });
-            fill(panel,row);fill(panel,controls);
         }
-        fill(panel,action("Open Messages",()->openSystem(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING))));
     }
     void updateIndicators(){
         updateMessagePulse();
