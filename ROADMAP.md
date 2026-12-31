@@ -5,7 +5,7 @@ Owner-approved direction, 2026-12-29. The following release specifications gover
 | Release | Purpose | State |
 |---|---|---|
 | [2.3.6 Immersion](docs/releases/2.3.6-immersion.md) | Minimalism and communications | Candidate qualification |
-| [2.3.7 Instinct](docs/releases/2.3.7-instinct.md) | Adaptive intelligence | Planned |
+| [2.3.7 Instinct](docs/releases/2.3.7-instinct.md) | Adaptive intelligence | Source candidate; qualification pending |
 | [2.3.8 Identity](docs/releases/2.3.8-identity.md) | Portability and personalization | Planned |
 | [2.3.9 Horizon](docs/releases/2.3.9-horizon.md) | Independent landscape console | Planned |
 | [2.4.0 Nexus](docs/releases/2.4.0-nexus.md) | Workstation companion | Planned |
