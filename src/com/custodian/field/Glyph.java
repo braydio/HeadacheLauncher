@@ -52,6 +52,7 @@ class Glyph extends View {
             case "right":c.drawLine(9,5,16,12,p);c.drawLine(16,12,9,19,p);break;
             case "more":p.setStyle(Paint.Style.FILL);c.drawCircle(5,12,1.5f,p);c.drawCircle(12,12,1.5f,p);c.drawCircle(19,12,1.5f,p);break;
             case "back":c.drawLine(20,12,4,12,p);c.drawLine(4,12,11,5,p);c.drawLine(4,12,11,19,p);break;
+            case "read":c.drawLine(3,12,8,17,p);c.drawLine(8,17,19,6,p);break;
             case "clear":c.drawLine(6,6,18,18,p);c.drawLine(18,6,6,18,p);break;
             case "diamond":Path a=new Path();a.moveTo(12,3);a.lineTo(21,12);a.lineTo(12,21);a.lineTo(3,12);a.close();c.drawPath(a,p);break;
             case "battery":c.drawRoundRect(2,6,20,18,2,2,p);c.drawLine(22,10,22,14,p);c.drawLine(6,12,15,12,p);break;
