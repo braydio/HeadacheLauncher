@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2.3.7 — Instinct (unreleased)
+- Immersion polish: matched window/decor background, suppressed zero precipitation, integrated transparent Messages section with animated height/fade, initials, separators, relative timestamps and directional colored icon reveals. Native qualification pending.
 - Adaptive automatic Aperture slots with local usage, recency, time buckets and stability margin; explicit pins preserved.
 - Search arithmetic, selected conversions and native timer handoff.
 - Settings entry learning and automatic slot score display.
