@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.7 — Instinct (unreleased)
+- Adaptive automatic Aperture slots with local usage, recency, time buckets and stability margin; explicit pins preserved.
+- Search arithmetic, selected conversions and native timer handoff.
+- Settings entry learning and automatic slot score display.
+- New regression suite; execution pending. Individual settings ranking and contextual home surface remain partial.
+
+
 ## 2.3.6 — Immersion (unreleased)
 - Native status bar hidden by default, with Appearance override.
 - Temporary incoming message notification cue.
