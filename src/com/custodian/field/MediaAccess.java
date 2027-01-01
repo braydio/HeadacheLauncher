@@ -1,7 +1,9 @@
 package com.custodian.field;
 
 import android.app.Notification;
+import android.app.Notification;
 import android.app.PendingIntent;
+import android.os.UserHandle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
@@ -50,7 +52,7 @@ public final class MediaAccess extends NotificationListenerService {
                     if(title==null)title=n.extras.getCharSequence(Notification.EXTRA_TITLE);
                     id=title==null?item.getKey():title.toString();
                 }
-                grouped.putIfAbsent(item.getUser().getIdentifier()+":"+item.getPackageName()+":"+id,item);
+                grouped.putIfAbsent(item.getUser().hashCode()+":"+item.getPackageName()+":"+id,item);
             }
             return new java.util.ArrayList<>(grouped.values());
         }catch(RuntimeException ignored){return null;}
