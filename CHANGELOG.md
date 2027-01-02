@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.8 — Identity (unreleased)
+- Native JSON configuration export and confirmed typed merge restore.
+- Initial schema marker, day/night accent profile and manual override.
+- On-demand stable GitHub release check and current release notes.
+- Existing workstation updater retained; native widget bindings and device-specific integrations excluded from backup.
+- Policy tests added; execution and device acceptance pending.
+
+
 ## 2.3.7 — Instinct (unreleased)
 - Immersion polish: matched window/decor background, suppressed zero precipitation, integrated transparent Messages section with animated height/fade, initials, separators, relative timestamps and directional colored icon reveals. Native qualification pending.
 - Adaptive automatic Aperture slots with local usage, recency, time buckets and stability margin; explicit pins preserved.
