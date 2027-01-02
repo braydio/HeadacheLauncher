@@ -18,13 +18,13 @@ final class IdentityBackup {
   JSONObject root=new JSONObject(),values=new JSONObject();root.put("schema",IdentityPolicy.SCHEMA);root.put("format","headache-identity");root.put("preferences",values);
   for(Map.Entry<String,?> e:p.getAll().entrySet()){if(!IdentityPolicy.allowed(e.getKey()))continue;Object v=e.getValue();JSONObject item=new JSONObject();String t;
    if(v instanceof Boolean)t="boolean";else if(v instanceof Integer)t="int";else if(v instanceof Long)t="long";else if(v instanceof Float)t="float";else if(v instanceof String)t="string";else if(v instanceof Set){t="set";v=new JSONArray((Set<?>)v);}else continue;
-   item.put("type",t);item.put("value",v);values.put(e.getKey(),item);
+   if(!IdentityPolicy.type(e.getKey()).equals(t))continue;item.put("type",t);item.put("value",v);values.put(e.getKey(),item);
   }return root;
  }
  static void restore(SharedPreferences p,JSONObject root)throws JSONException{
   if(!"headache-identity".equals(root.getString("format"))||root.getInt("schema")!=IdentityPolicy.SCHEMA)throw new JSONException("Unsupported backup");
   JSONObject values=root.getJSONObject("preferences");SharedPreferences.Editor edit=p.edit();Map<String,?> existing=p.getAll();
-  for(Iterator<String> it=values.keys();it.hasNext();){String k=it.next();if(!IdentityPolicy.allowed(k))continue;JSONObject item=values.getJSONObject(k);String t=item.getString("type");Object old=existing.get(k);
+  for(Iterator<String> it=values.keys();it.hasNext();){String k=it.next();if(!IdentityPolicy.allowed(k))continue;JSONObject item=values.getJSONObject(k);String t=item.getString("type");if(!IdentityPolicy.type(k).equals(t))throw new JSONException(k);Object old=existing.get(k);
    switch(t){case "boolean":if(old!=null&&!(old instanceof Boolean))throw new JSONException(k);edit.putBoolean(k,item.getBoolean("value"));break;case "int":if(old!=null&&!(old instanceof Integer))throw new JSONException(k);edit.putInt(k,item.getInt("value"));break;case "long":if(old!=null&&!(old instanceof Long))throw new JSONException(k);edit.putLong(k,item.getLong("value"));break;case "float":if(old!=null&&!(old instanceof Float))throw new JSONException(k);edit.putFloat(k,(float)item.getDouble("value"));break;case "string":if(old!=null&&!(old instanceof String))throw new JSONException(k);edit.putString(k,item.getString("value"));break;case "set":if(old!=null&&!(old instanceof Set))throw new JSONException(k);JSONArray arr=item.getJSONArray("value");Set<String> set=new HashSet<>();for(int j=0;j<arr.length();j++)set.add(arr.getString(j));edit.putStringSet(k,set);break;default:throw new JSONException("Unknown type");}
   }edit.putInt("identitySchema",IdentityPolicy.SCHEMA);if(!edit.commit())throw new JSONException("Save failed");
  }
